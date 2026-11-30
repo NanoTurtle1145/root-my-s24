@@ -35,13 +35,16 @@
 - **免解锁**：不刷 BL、不写 boot，`ro.boot.flash.locked` 保持 1
 - **不熔断**：KNOX e-fuse 不变（`warranty_bit` 保持 0）
 - **半持久**：每次重启后跑一次 App 重新加载 KernelSU 驱动，重启即干净
-- **双引擎**：新固件走 98260 UAF，旧固件走 GhostLock 43499
+- **双引擎**：新固件走 **posix-cputimers 98260**，旧固件走 GhostLock 43499
 - **一条链路到 KernelSU**：拿到 root 后 late-load KernelSU LKM，支持 Zygisk Next / LSPosed / KnoxPatch 等模块
 
 | 引擎 | 漏洞 | 适用固件 | 关键点 |
 |---|---|---|---|
-| **98260 UAF** | CVE-2026-98260（`exec: Cleanup POSIX timers right after de_thread()`，posix-cpu-timers UAF） | One UI 9.0 / 内核 6.1.162 | 实现参考 [SamTimer v1.3](https://github.com/RiosWesley/SamTimer)；UMH 链路，**不写 cred**，不撞 KDP/RKP/DEFEX |
+| **posix-cputimers 98260** | CVE-2026-98260（`exec: Cleanup POSIX timers right after de_thread()`，posix-cpu-timers UAF） | One UI 9.0 / 内核 6.1.162 | 实现参考 [SamTimer v1.3](https://github.com/RiosWesley/SamTimer)；UMH 链路，**不写 cred**，不撞 KDP/RKP/DEFEX |
 | **GhostLock 43499** | CVE-2026-43499（rtmutex/futex waiter 内核栈 UAF） | 6.1.145 及更早 | 本项目的原始引擎；较新固件已修复 |
+
+> **命名说明**：98260 引擎的正式名称是 **posix-cputimers 98260**（CVE-2026-98260）。
+> [SamTimer](https://github.com/RiosWesley/SamTimer) 只是实现参考，不是本项目/引擎的名字。
 
 ## 二、快速开始
 
@@ -96,7 +99,8 @@
 | SM-F741N（韩版 Z Flip6） | F741NKSS4DZE1 | 6.1.145 | `cve-2026-43499-F741NKSS4DZE1` | 已实测（beta.191，issue #16） |
 | SM-F9580（国行 Z Fold6） | 共用 DZF2 | 6.1.145 | 同 DZF2 | 酷安用户实测成功 |
 | SM-S928B（欧版 S24 Ultra，One UI 9.0） | S928BXXU6EZIF | 6.1.162 | `cve-2026-43499-S928BXXU6EZIF` | 已实测（2026-10-23） |
-| **SM-S9280（港版/国行 EZIF，One UI 9.0）** | S9280ZHU6EZIF | 6.1.162 | 引擎：**98260 UAF**（实现参考 SamTimer v1.3） | **已实测（2026-11-07）**，KSU 3.2.5 驱动 |
+| **SM-S9280（港版/国行 EZIF，One UI 9.0）** | S9280ZHU6EZIF | 6.1.162 | 引擎：**posix-cputimers 98260**（实现参考 SamTimer v1.3） | **已实测（2026-11-07）**，KSU 3.2.5 驱动 |
+| **W9025 国行 心系天下 W25（DZJ1）** | W9025ZCS4DZJ1 | 6.1.145 | 引擎：**posix-cputimers 98260**（与 DZJ3 同一内核，复用 `targets/W9025ZCS4DZJ1`） | issue #58 手动 staging 实测通过；App 路径待真机确认 |
 | SM-S921E（国际版 S24，One UI 9.0） | S921EXXU3DZIF | 6.1.162 | 引擎：98260 UAF（与 EZIF 同内核构建 34343818） | 已实测（2026-11-07，issue #33） |
 | SM-S928B（欧版 S24 Ultra，EZJ1） | S928BXXS6EZJ1 | 6.1.162 | 引擎：98260 UAF（同 34343818） | 已实测（2026-11-10，issue #32） |
 | SM-S928B（欧版 S24 Ultra，EZJB / EZJD） | S928BXXU6EZJB / …EZJD | 6.1.162 | 引擎：98260 UAF（同 34343818，userspace 更新） | 已实测（issue #45，kernel 未变；由内核构建号统一覆盖） |

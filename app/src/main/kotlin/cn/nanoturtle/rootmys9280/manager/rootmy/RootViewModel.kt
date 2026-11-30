@@ -107,8 +107,16 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
                 .edit().putString(KEY_DEVICE_BUILD_TAG, value).apply()
         }
 
-    /** 提权引擎：GhostLock(43499) 与 SamTimer(98260) 二选一。 */
-    enum class Engine { GHOSTLOCK_43499, SAMTIMER_98260 }
+    /**
+     * 提权引擎：GhostLock(43499) 与 posix-cputimers 98260 二选一。
+     *
+     * 98260 引擎的项目名是 **posix-cputimers 98260**（CVE-2026-98260，posix-cpu-timers UAF）；
+     * 实现参考了 SamTimer，但引擎本身不叫 SamTimer。
+     */
+    enum class Engine(val displayName: String) {
+        GHOSTLOCK_43499("GhostLock 43499"),
+        POSIX_CPUTIMERS_98260("posix-cputimers 98260"),
+    }
 
     /** 目标系统版本（决定使用哪份 exploit 载荷）。按地区分组：国行 / 港版台版 / 韩版。 */
     enum class FirmwareVersion(
@@ -251,7 +259,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             Region.HONGKONG_TAIWAN,
             "ksud-32525",
             tested = false,
-            engine = Engine.SAMTIMER_98260,
+            engine = Engine.POSIX_CPUTIMERS_98260,
         ),
 
         S9280EZIF(
@@ -264,12 +272,12 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
               // 要么 late-load rc=0 但模块不加载，要么直接 panic，暂不作为默认）。
               "ksud-32525",
               tested = true,
-              engine = Engine.SAMTIMER_98260,
+              engine = Engine.POSIX_CPUTIMERS_98260,
               kernelBuildNumber = "34343818",
           ),
         // SM-S921E（国际版 S24，e1q / Exynos 2400）One UI 9.0 / kernel 6.1.162（构建号 34343818）：
-        // 与 EZIF 同内核构建；issue #33 实测（v3.6.0 build 263）98260 UAF 引擎 + 3.2.5 驱动
-        // 直接可用（日志里 engine=SAMTIMER_98260、ksud-32525），KNOX 完好。
+        // 与 EZIF 同内核构建；issue #33 实测（v3.6.0 build 263）posix-cputimers 98260 引擎 + 3.2.5 驱动
+        // 直接可用（日志里 engine=POSIX_CPUTIMERS_98260、ksud-32525），KNOX 完好。
         // S24 全系国行 DZJ3（One UI 8.5 / kernel 6.1.145 / 构建号 3254743）：
         // S9280ZCS6DZJ3（e3q）与 S9210ZCS6DZJ3（e1q）共用同一份内核镜像
         // （changelist 3254743、构建时间相同），offsets 无需区分；
@@ -283,7 +291,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             Region.CHINA,
             "ksud-32525",
             tested = true,
-            engine = Engine.SAMTIMER_98260,
+            engine = Engine.POSIX_CPUTIMERS_98260,
         ),
         S921EDZIF(
             "cve-2026-43499-S9280ZHU6EZIF",
@@ -293,7 +301,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             Region.HONGKONG_TAIWAN,
             "ksud-32525",
             tested = true,
-            engine = Engine.SAMTIMER_98260,
+            engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "34343818",
         ),
 
@@ -309,7 +317,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             Region.HONGKONG_TAIWAN,
             "ksud-32525",
             tested = true,
-            engine = Engine.SAMTIMER_98260,
+            engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "34343818",
         ),
         S9280EZJ1(
@@ -320,7 +328,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             Region.HONGKONG_TAIWAN,
             "ksud-32525",
             tested = true,
-            engine = Engine.SAMTIMER_98260,
+            engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "34343818",
         ),
         // EZJB（2026-10 的第二次更新）：内核串仍是 6.1.162-android14-11-34343818-abS928BXXU6EZJB，
@@ -334,7 +342,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             Region.HONGKONG_TAIWAN,
             "ksud-32525",
             tested = true,
-            engine = Engine.SAMTIMER_98260,
+            engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "34343818",
         ),
         // —— 折叠屏 / 心系天下 / 韩版：共用最近载荷（日志实测）——
@@ -344,6 +352,10 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         F956NEZIH("cve-2026-43499-S928BXXU6EZIF", "One UI 9.0", "SM-F956N 韩版 Z Fold6", "EZIH", Region.KOREA, "ksud-ezif-32601", tested = true),
         // W9025ZCS4DZH5（W25 国行）：3 个独立 install 用 DZF2 载荷成功
         W9025DZH5("cve-2026-43499", "One UI 8.5", "W9025 国行 心系天下 W25", "DZH5", Region.CHINA, "ksud-selected", tested = true),
+        // W9025ZCS4DZJ1（W25 国行 DZJ1，One UI 8.5）：issue #58 实测该内核与 S9280ZCS6DZJ3
+        // 是**同一份内核二进制**（107,299 个符号、BTF 大小与关键符号偏移全部一致），
+        // 可直接复用 DZJ3 的 98260 载荷（targets/W9025ZCS4DZJ1/libtimer）；43499 在该内核已修复。
+        W9025DZJ1("cve-2026-43499", "One UI 8.5", "W9025 国行 心系天下 W25", "DZJ1", Region.CHINA, "ksud-32525", tested = true, engine = Engine.POSIX_CPUTIMERS_98260),
 
         // SM-S928B（EUR）One UI 8.0 / kernel 6.1.128（构建号 31999054）：与港版 CZA1 同构建号但
         // **非同一机型**（欧版 S928B vs 港版 S9280），.rodata 差 8 字节（nfnetlink_log 0x0160b70d vs
@@ -407,7 +419,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
               // 不能再给 98260 载荷：EZK1（2026-11-09 构建）实测 4 秒后重启。
               // 注意不能要求日期完全相等：EZIF 是 09-19、EZJ1/EZJB 是 10-21，
               // 同一份载荷都实测可用，所以只拦黑名单。
-              if (engine == Engine.SAMTIMER_98260) {
+              if (engine == Engine.POSIX_CPUTIMERS_98260) {
                   if (deviceKernelBuildDate != null &&
                       deviceKernelBuildDate in KNOWN_BAD_KERNEL_BUILD_DATES
                   ) return false
@@ -834,7 +846,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (candidates.isEmpty()) return null
         return candidates.sortedWith(
-            compareByDescending<FirmwareVersion> { it.engine == Engine.SAMTIMER_98260 }
+            compareByDescending<FirmwareVersion> { it.engine == Engine.POSIX_CPUTIMERS_98260 }
                 .thenByDescending { it.tested }
                 .thenByDescending { it.name == firmwareVersion.name }
         ).first()
@@ -876,8 +888,8 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 该固件条目可选的引擎：EZIF 这类 98260 画像可以二选一，其余只有 GhostLock。 */
     fun engineOptionsFor(v: FirmwareVersion): List<Engine> =
-        if (v.engine == Engine.SAMTIMER_98260) {
-            listOf(Engine.GHOSTLOCK_43499, Engine.SAMTIMER_98260)
+        if (v.engine == Engine.POSIX_CPUTIMERS_98260) {
+            listOf(Engine.GHOSTLOCK_43499, Engine.POSIX_CPUTIMERS_98260)
         } else {
             listOf(Engine.GHOSTLOCK_43499)
         }
@@ -890,7 +902,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 主页/日志展示用的载荷标签：SamTimer 引擎显示引擎名，不再显示 43499 载荷名。 */
     fun payloadLabelFor(v: FirmwareVersion): String =
-        if (engineEffective(v) == Engine.SAMTIMER_98260) "98260 UAF" else v.assetName
+        if (engineEffective(v) == Engine.POSIX_CPUTIMERS_98260) Engine.POSIX_CPUTIMERS_98260.displayName else v.assetName
 
     fun setEngine(engine: Engine?) {
         _enginePref.value = engine
@@ -979,7 +991,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         val base = (online + fallback).distinctBy { it.version.ifBlank { it.asset } }
         // SamTimer 引擎额外内置 3.2.5 / 3.3.0 / 3.3.1 KDP；服务端清单里没有也能选。
         // 3.3.1 只在目标构建（或共享资产）里真的内置了对应 ksud 时出现。
-        if (v.engine == Engine.SAMTIMER_98260) {
+        if (v.engine == Engine.POSIX_CPUTIMERS_98260) {
             val extras = buildList {
                 add(
                     PayloadStatus.KsuOption(
@@ -1248,7 +1260,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         appendLog("RUN-ID: $currentRunId")
         // 记下本轮用的载荷与 KSU 驱动版本：服务端据此把成功率按 KSU 版本拆开统计
         appendLog(
-            "引擎: ${engineEffective(firmwareVersion).name} · 载荷: ${payloadLabelFor(firmwareVersion)} · KSU: " +
+            "引擎: ${engineEffective(firmwareVersion).displayName} · 载荷: ${payloadLabelFor(firmwareVersion)} · KSU: " +
                 if (bakasuKernelEnabled) "BakaSU 35171 (三星适配) (ksud-bakasu-dzh3)"
                 else "${ksuLabelFor(firmwareVersion)} (${ksuAssetFor(firmwareVersion)})"
         )
@@ -1802,7 +1814,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     }.getOrDefault("")
 
     private suspend fun runSamTimer98260() = withContext(Dispatchers.IO) {
-        appendLog("◆ 引擎: 98260 UAF（posix-cpu-timers；实现参考 SamTimer v1.3，Shizuku UserService 常驻进程模式）")
+        appendLog("◆ 引擎: posix-cputimers 98260（CVE-2026-98260 / posix-cpu-timers UAF；实现参考 SamTimer v1.3，Shizuku UserService 常驻进程模式）")
         if (!Shizuku.pingBinder()) {
             throw IllegalStateException("Shizuku 未运行")
         }
@@ -1920,10 +1932,10 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             appendLog("◆ parking without reap (zombie held) —— 预期状态，不是失败")
             appendLog("◆ 按原版流程：把本 App 从最近任务划掉，重新打开再跑一次")
             releaseSamTimerService()
-            throw IllegalStateException("SamTimer 已 parked：请划掉后台重开再跑一次")
+            throw IllegalStateException("posix-cputimers 98260 已 parked：请划掉后台重开再跑一次")
         } else {
             appendLog("✗ 7 分钟内 KSU 模块未出现（exploit 留在 parked），建议重启后重试")
-            throw IllegalStateException("SamTimer 等待超时")
+            throw IllegalStateException("posix-cputimers 98260 等待超时")
         }
     }
 
@@ -2045,8 +2057,26 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             appendLog("◆ BakaSU 模式：模块仅对 DZH3（6.1.145）实测通过；其他构建内核差异可能导致加载失败或重启")
         }
 
+        // 1.55 引擎防误选：本机内核明明有 posix-cputimers 98260 的定标载荷，
+        // 却选了 GhostLock(43499) —— 43499 在这些内核上已修复/基本不可用（云端日志里
+        // DZJ3 的 GhostLock 成功率 0%、EZJB/EZJ1 只有 2.7%–5.1%），直接拦下并引导切换。
+        if (engineEffective(firmwareVersion) == Engine.GHOSTLOCK_43499) {
+            val recommended = detectRecommendedTarget()
+            if (recommended != null && recommended.engine == Engine.POSIX_CPUTIMERS_98260) {
+                appendLog(
+                    "✗ 本机内核应使用 ${Engine.POSIX_CPUTIMERS_98260.displayName}：" +
+                        "检测到 ${recommended.device} · ${recommended.label}（${recommended.coveredLabel}）"
+                )
+                appendLog("✗ 当前选的是 GhostLock 43499 —— 该内核上 43499 已修复/基本不可用")
+                throw IllegalStateException(
+                    "本机应使用 ${Engine.POSIX_CPUTIMERS_98260.displayName} 引擎（GhostLock 43499 在该内核已失效）。" +
+                        "请回机型页点「使用推荐配置」后再试"
+                )
+            }
+        }
+
         // 1.6 引擎分流：SamTimer(98260) 走独立的 UMH pipe 链路，不经过 GhostLock 的载荷/helper
-        if (engineEffective(firmwareVersion) == Engine.SAMTIMER_98260) {
+        if (engineEffective(firmwareVersion) == Engine.POSIX_CPUTIMERS_98260) {
             runSamTimer98260()
             return@withContext
         }

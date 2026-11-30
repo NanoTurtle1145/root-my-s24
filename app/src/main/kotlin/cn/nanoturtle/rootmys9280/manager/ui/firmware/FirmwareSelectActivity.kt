@@ -388,7 +388,7 @@ private fun FirmwareSelectContent(
                             .values
                             .sortedWith(
                                 compareByDescending<List<RootViewModel.FirmwareVersion>> { g -> g.any { it.tested } }
-                                    .thenByDescending { g -> g.first().engine == RootViewModel.Engine.SAMTIMER_98260 }
+                                    .thenByDescending { g -> g.first().engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260 }
                                     .thenByDescending { g -> g.size },
                             )
                         groups.forEach { group ->
@@ -446,7 +446,7 @@ private fun TargetGroupCard(
     val anyTested = versions.any { it.tested }
     val containsSelected = versions.any { it.name == selected.name }
     val engineLabel =
-        if (versions.first().engine == RootViewModel.Engine.SAMTIMER_98260) "98260 UAF"
+        if (versions.first().engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260) RootViewModel.Engine.POSIX_CPUTIMERS_98260.displayName
         else "GhostLock 43499"
     val title = versions.first().kernelBuildNumber?.let { "kernel $it" } ?: versions.first().range
     val aliases = versions.map { it.device }.distinct()
@@ -765,7 +765,7 @@ private fun SelectionTabs(
                             label = {
                                 Text(
                                     stringResource(
-                                        if (engine == RootViewModel.Engine.SAMTIMER_98260) {
+                                        if (engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260) {
                                             R.string.rootflow_engine_samtimer
                                         } else {
                                             R.string.rootflow_engine_ghostlock
@@ -777,7 +777,27 @@ private fun SelectionTabs(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                if (engineEffective == RootViewModel.Engine.SAMTIMER_98260 && ksuEffective == "3.3.0") {
+                // 普及 98260：该固件内核已有 posix-cputimers 98260 定标载荷时，
+                // 继续选 GhostLock(43499) 基本不可用（云端成功率 0%–5%），直接在界面上劝退。
+                if (engineEffective == RootViewModel.Engine.GHOSTLOCK_43499 &&
+                    firmwareVersion.engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.rootflow_engine_ghostlock_stale),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(10.dp),
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+
+                if (engineEffective == RootViewModel.Engine.POSIX_CPUTIMERS_98260 && ksuEffective == "3.3.0") {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
@@ -793,7 +813,7 @@ private fun SelectionTabs(
                     Spacer(Modifier.height(6.dp))
                 }
                 Spacer(Modifier.height(6.dp))
-                  if (engineEffective == RootViewModel.Engine.SAMTIMER_98260) {
+                  if (engineEffective == RootViewModel.Engine.POSIX_CPUTIMERS_98260) {
                       Spacer(Modifier.height(6.dp))
                       Surface(
                           modifier = Modifier.fillMaxWidth(),
@@ -814,7 +834,7 @@ private fun SelectionTabs(
                         stringResource(
                             R.string.rootflow_engine_tab_hint,
                             stringResource(
-                                if (engineEffective == RootViewModel.Engine.SAMTIMER_98260) {
+                                if (engineEffective == RootViewModel.Engine.POSIX_CPUTIMERS_98260) {
                                     R.string.rootflow_engine_samtimer
                                 } else {
                                     R.string.rootflow_engine_ghostlock
