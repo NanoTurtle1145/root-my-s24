@@ -60,19 +60,20 @@ import java.io.OutputStreamWriter
         Regex("-([0-9]{5,})-ab").find(kernelRelease)?.groupValues?.get(1)
 
     /**
-     * 已知**不能**用 98260 载荷的内核构建日期（ISO）。
+     * 已知**暂不能**用现有 98260 载荷的内核构建日期（ISO）。
      *
-     * 同一个构建号会被三星重编：EZIF 是 2026-09-19、EZJ1/EZJB 是 2026-10-21
-     * （这两个都要能用），而 EZK1 是 2026-11-09——实测 98260 在 EZK1 上 4 秒重启，
-     * 大概率该版 backport 了 posix-cpu-timers 的修复。
+     * 目前为空：EZK1（2026-11-09）此前被误判为"98260 已修复"，实际是重建内核导致
+     * per-build 地址不匹配；在 EZK1 专用 target 定标完成前，用
+     * [KNOWN_BAD_BUILD_CODES]（构建码 EZK1）拦截即可。
      */
-    val KNOWN_BAD_KERNEL_BUILD_DATES: Set<String> = setOf("2026-11-09")
+    val KNOWN_BAD_KERNEL_BUILD_DATES: Set<String> = emptySet()
 
     /**
-     * 已知**不能用 98260** 的构建码（构建串后 4 位）。
+     * 已知**暂不能用 98260** 的构建码（构建串后 4 位）。
      *
-     * `/proc/version` 在部分 app 域读不到（拿不到构建日期），而构建码从 getprop 来、
-     * 一定拿得到，所以再按构建码兜一层：EZK1 实测 98260 4 秒重启。
+     * EZK1 是重建内核（2026-11-09），旧 EZIF 载荷打上去 4 秒重启 —— 但 98260 **没有**被修复
+     * （XDA 上 SamTimer 在 EZK1 上已确认可用），真正原因是 per-build 地址不匹配。
+     * 在专用 target 定标完成前先按构建码拦截，避免用户用旧载荷触发重启。
      */
     val KNOWN_BAD_BUILD_CODES: Set<String> = setOf("EZK1")
 
@@ -256,6 +257,20 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             "One UI 9.0",
             "SM-S721B 欧版 S24 FE",
             "EZIF",
+            Region.HONGKONG_TAIWAN,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+        ),
+        // S721BXXUFEZJ6（S24 FE 欧版，2026-10-19 构建的内核）：issue #51 提供 boot.img，
+        // 从 image 恢复的 kallsyms/BTF 与 S721BXXUEEZIF **完全一致**（115,697 符号、
+        // 关键符号地址与 BTF 大小全部相同），可直接复用同一份 r12s 载荷；
+        // 之前失败是因为 targets/S721BXXUFEZJ6 不存在、回退到了 e3q 的公共 libtimer。
+        S721BEZJ6(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S721B 欧版 S24 FE",
+            "EZJ6",
             Region.HONGKONG_TAIWAN,
             "ksud-32525",
             tested = false,

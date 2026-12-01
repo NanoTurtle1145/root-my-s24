@@ -101,6 +101,7 @@
 | SM-S928B（欧版 S24 Ultra，One UI 9.0） | S928BXXU6EZIF | 6.1.162 | `cve-2026-43499-S928BXXU6EZIF` | 已实测（2026-10-23） |
 | **SM-S9280（港版/国行 EZIF，One UI 9.0）** | S9280ZHU6EZIF | 6.1.162 | 引擎：**posix-cputimers 98260**（实现参考 SamTimer v1.3） | **已实测（2026-11-07）**，KSU 3.2.5 驱动 |
 | **W9025 国行 心系天下 W25（DZJ1）** | W9025ZCS4DZJ1 | 6.1.145 | 引擎：**posix-cputimers 98260**（与 DZJ3 同一内核，复用 `targets/W9025ZCS4DZJ1`） | issue #58 手动 staging 实测通过；App 路径待真机确认 |
+| **SM-S721B 欧版 S24 FE（EZJ6）** | S721BXXUFEZJ6 | 6.1.162 | 引擎：**posix-cputimers 98260**（内核布局与 UEEZIF 一致，复用 r12s target） | issue #51 提供 boot.img；untested（all/exp） |
 | SM-S921E（国际版 S24，One UI 9.0） | S921EXXU3DZIF | 6.1.162 | 引擎：98260 UAF（与 EZIF 同内核构建 34343818） | 已实测（2026-11-07，issue #33） |
 | SM-S928B（欧版 S24 Ultra，EZJ1） | S928BXXS6EZJ1 | 6.1.162 | 引擎：98260 UAF（同 34343818） | 已实测（2026-11-10，issue #32） |
 | SM-S928B（欧版 S24 Ultra，EZJB / EZJD） | S928BXXU6EZJB / …EZJD | 6.1.162 | 引擎：98260 UAF（同 34343818，userspace 更新） | 已实测（issue #45，kernel 未变；由内核构建号统一覆盖） |
@@ -216,6 +217,7 @@ app/src/main/assets/samtimer/targets/<TAG>/ksud       # 可选，公共 3.2.5 �
 
 | 版本 | 时间 | 要点 |
 |---|---|---|
+| [v3.8.0-alpha.1](docs/release-v3.8.0-alpha.1.md) | 2026-12-01 | 引擎更名 posix-cputimers 98260 + 强制引导；W9025 DZJ1 / S24 FE UFEZJ6；EZK1 结论更正（待定标） |
 | [v3.7.2](docs/release-v3.7.2.md) | 2026-11-28 | DZJ3 提升为已实测并进入 s24 官方包（11 条）；扩展到 SM-S9210（e1q） |
 | [v3.7.1](docs/release-v3.7.1.md) | 2026-11-28 | 修复 3.7.0 载荷打包：补回 DZJ3/S24 FE 等 9 个条目到 all/exp，s24/fold/w 补回实测条目 |
 | [v3.7.0](docs/release-v3.7.0.md) | 2026-11-28 | 正式版：KernelSU 3.3.1 KDP、S24 FE 定标、内核构建安全闸门、机型/设置/日志页重构 |

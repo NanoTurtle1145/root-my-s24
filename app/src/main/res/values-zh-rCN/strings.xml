@@ -435,6 +435,6 @@
     <string name="logs_soft_reboot_cancel">取消</string>
     <string name="logs_history_button">历史日志</string>
     <string name="firmware_kernel_build">内核构建 %1$s</string>
-    <string name="firmware_kernel_unsupported">当前内核构建（%1$s）已知无法使用 98260：EZK1 实测 4 秒重启，请勿重试</string>
+    <string name="firmware_kernel_unsupported">内核构建 %1$s（EZK1）是三星重编的内核：现有 98260 载荷地址不匹配、会重启；专用载荷正在定标，暂不可用</string>
     <string name="rootflow_engine_ghostlock_stale">该内核的 GhostLock 43499 已修复/基本不可用（云端实测 0%–5%），请切换到 posix-cputimers 98260</string>
 </resources>
