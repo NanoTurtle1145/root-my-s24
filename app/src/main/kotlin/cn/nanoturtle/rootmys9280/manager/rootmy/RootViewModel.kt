@@ -75,7 +75,7 @@ import java.io.OutputStreamWriter
      * （XDA 上 SamTimer 在 EZK1 上已确认可用），真正原因是 per-build 地址不匹配。
      * 在专用 target 定标完成前先按构建码拦截，避免用户用旧载荷触发重启。
      */
-    val KNOWN_BAD_BUILD_CODES: Set<String> = setOf("EZK1")
+    val KNOWN_BAD_BUILD_CODES: Set<String> = emptySet()
 
     /** 从 `/proc/version` 取内核构建日期（ISO yyyy-MM-dd）；解析失败返回 null。 */
     fun kernelBuildDateOf(versionText: String): String? {
@@ -324,6 +324,21 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         // 和 EZIF 同一份内核，只是构建串不同；43499 已修复，必须用 98260 引擎。
         // 云端日志（近 45 天）：S928BXXS6EZJ1 22 个独立 install 用 98260 成功、S9280ZHS6EZJ1 4 个，
         // 因此单独建条目，避免 EZJ1 用户误选 GHOSTLOCK 的 EZIF 条目（3.6% 成功率）。
+        // EZK1（2026-11-09 重编内核，34343818）：符号与 EZIF 基本一致，仅三处调用点 +0x1c。
+        // 已按 S928U1UES6EZK1 boot.img 定标出 targets/<buildTag>/libtimer；
+        // 未定标的 EZK1 变体由 hasPerTargetLibtimer 守卫拦下（避免回退到 e3q 公共载荷）。
+        S928BEZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S928B/W/U1/U EZK1",
+            "EZK1",
+            Region.HONGKONG_TAIWAN,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "34343818",
+        ),
+
         S928BEZJ1(
             "cve-2026-43499",
             "One UI 9.0",
@@ -974,6 +989,15 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             PayloadTestState.UNKNOWN
         }
+    }
+
+    /** 该设备构建是否有自己的 per-target 98260 载荷（targets/<buildTag>/libtimer）。 */
+    fun hasPerTargetLibtimer(buildTag: String = effectiveBuildTag): Boolean {
+        if (buildTag.isBlank() || buildTag == "unknown") return false
+        return runCatching {
+            app.assets.open("samtimer/targets/$buildTag/libtimer").close()
+            true
+        }.getOrDefault(false)
     }
 
     /** 该设备构建是否内置了某个 per-target ksud（如 `ksud-331-kdp`）。 */
@@ -2074,6 +2098,18 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         collectDeviceInfo()
         if (bakasuKernelEnabled) {
             appendLog("◆ BakaSU 模式：模块仅对 DZH3（6.1.145）实测通过；其他构建内核差异可能导致加载失败或重启")
+        }
+
+        // 1.53 EZK1 变体守卫：EZK1 已按 S928U1UES6EZK1 定标，但只对已放 target 的构建串生效；
+        // 未放 target 的 EZK1 变体会回退到 e3q 公共载荷（旧地址 → 4 秒重启），直接拦下。
+        if (engineEffective(firmwareVersion) == Engine.POSIX_CPUTIMERS_98260 &&
+            deviceBuildTag.takeLast(4).uppercase() == "EZK1" &&
+            !hasPerTargetLibtimer(deviceBuildTag)
+        ) {
+            appendLog("✗ 该 EZK1 构建（$deviceBuildTag）还没有专用 98260 载荷 —— 不会回退到旧载荷")
+            throw IllegalStateException(
+                "该 EZK1 构建（$deviceBuildTag）暂无专用 98260 载荷，正在定标。请留意后续版本"
+            )
         }
 
         // 1.55 引擎防误选：本机内核明明有 posix-cputimers 98260 的定标载荷，
