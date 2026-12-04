@@ -363,6 +363,10 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         // —— 折叠屏 / 心系天下 / 韩版：共用最近载荷（日志实测）——
         // F9560ZCS4DZH5：14 个独立 install 用 DZF2 载荷成功（issue #36 也两次手动成功）
         F9560DZH5("cve-2026-43499", "One UI 8.5", "SM-F9560 港版 Z Fold6", "DZH5", Region.HONGKONG_TAIWAN, "ksud-selected", tested = true),
+        // F9560ZCS4DZJ1（国行 Z Fold6 DZJ1，内核 6.1.145-3254009 / 2026-10-15）：
+        // issue #61 实测该内核与 W9025ZCS4DZJ1 是同一份内核二进制，复用其 98260 载荷
+        // 手动 staging 成功（KSU_LOADED / uid=0）。43499 在该内核已修复，只走 98260。
+        F9560DZJ1("cve-2026-43499", "One UI 8.5", "SM-F9560 国行 Z Fold6", "DZJ1", Region.CHINA, "ksud-32525", tested = true, engine = Engine.POSIX_CPUTIMERS_98260),
         // F956NKSU4EZIH（韩版 Fold6）：6 个独立 install 用 S928B EZIF 载荷成功
         F956NEZIH("cve-2026-43499-S928BXXU6EZIF", "One UI 9.0", "SM-F956N 韩版 Z Fold6", "EZIH", Region.KOREA, "ksud-ezif-32601", tested = true),
         // W9025ZCS4DZH5（W25 国行）：3 个独立 install 用 DZF2 载荷成功
