@@ -210,6 +210,24 @@ private fun FirmwareSelectContent(
             }
 
 
+              // 国行 DZJ3 之后：98260 / 43499 都已修复，唯一出路是回滚到 DZJ3（rev bit 4）。
+              if (recommended == null && vm.isChinaPostDzj3Device()) {
+                  Surface(
+                      modifier = Modifier
+                          .fillMaxWidth()
+                          .padding(horizontal = 16.dp, vertical = 6.dp),
+                      shape = MaterialTheme.shapes.medium,
+                      color = MaterialTheme.colorScheme.errorContainer,
+                  ) {
+                      Text(
+                          text = stringResource(R.string.firmware_post_dzj3_unsupported),
+                          style = MaterialTheme.typography.bodySmall,
+                          color = MaterialTheme.colorScheme.onErrorContainer,
+                          modifier = Modifier.padding(14.dp),
+                      )
+                  }
+              }
+
             // MD3 搜索框：全圆角药丸形
             OutlinedTextField(
                 value = query,

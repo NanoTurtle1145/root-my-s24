@@ -69,6 +69,21 @@ import java.io.OutputStreamWriter
     val KNOWN_BAD_KERNEL_BUILD_DATES: Set<String> = emptySet()
 
     /**
+     * 国行（CHC）DZJ3 之后：2026-11 起三星把 **98260（posix-cputimers）与 43499（GhostLock）
+     * 两条链一起修了**，但 rev bit 仍是 4（bootloader 允许回滚）。这类机器不再给任何引擎，
+     * 提示用户回滚到 DZJ3。只看"国行系列前缀 + 内核构建日期晚于 DZJ3（2026-11-06）"；
+     * 国际版 EZK1（S928B/W/U1，2026-11-09 重编）不在此列，仍可用。
+     */
+    internal const val POST_DZJ3_BLOCK_AFTER_DATE = "2026-11-06"
+    internal val CHINA_SERIES_PREFIXES = listOf("S9280", "S9210", "S9260", "S7210")
+
+    /** 国行 DZJ3 之后（两条链都已修复）：判不支持，提示回滚。 */
+    internal fun isChinaBuildAfterDzj3(buildTag: String, kernelBuildDate: String?): Boolean {
+        if (kernelBuildDate == null || kernelBuildDate <= POST_DZJ3_BLOCK_AFTER_DATE) return false
+        return CHINA_SERIES_PREFIXES.any { buildTag.startsWith(it) }
+    }
+
+    /**
      * 已知**暂不能用 98260** 的构建码（构建串后 4 位）。
      *
      * EZK1 是重建内核（2026-11-09），旧 EZIF 载荷打上去 4 秒重启 —— 但 98260 **没有**被修复
@@ -449,6 +464,8 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
               deviceKernelRelease: String = "",
               deviceKernelBuildDate: String? = null,
           ): Boolean {
+              // 国行 DZJ3 之后：98260 与 43499 都被修复，rev bit 4 只能靠回滚到 DZJ3。
+              if (isChinaBuildAfterDzj3(deviceBuildTag, deviceKernelBuildDate)) return false
               // 已知会坏的内核构建（同一构建号被重编后 98260 已修/行为变化），
               // 不能再给 98260 载荷：EZK1（2026-11-09 构建）实测 4 秒后重启。
               // 注意不能要求日期完全相等：EZIF 是 09-19、EZJ1/EZJB 是 10-21，
@@ -3093,6 +3110,10 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
      * `/proc/version` 在 app 域读不到时返回 null，此时不做日期校验（保持旧行为）。
      */
     /** 该内核构建是否已知不能用 98260（如 EZK1 的 2026-11-09 构建）。 */
+    /** 本机是否属于「国行 DZJ3 之后」——两条链都已修复，只能回滚到 DZJ3。 */
+    fun isChinaPostDzj3Device(): Boolean =
+        isChinaBuildAfterDzj3(deviceBuildTag, deviceKernelBuildDate)
+
     fun isKernelBuildDateBlocked(date: String?): Boolean =
         date != null && date in KNOWN_BAD_KERNEL_BUILD_DATES
 
