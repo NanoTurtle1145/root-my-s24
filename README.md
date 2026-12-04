@@ -217,6 +217,7 @@ app/src/main/assets/samtimer/targets/<TAG>/ksud       # 可选，公共 3.2.5 �
 
 | 版本 | 时间 | 要点 |
 |---|---|---|
+| [v3.8.0-alpha.2](docs/release-v3.8.0-alpha.2.md) | 2026-12-05 | 新增 SM-F9560 Z Fold6 DZJ1；UFEZJ6 载荷待重编 |
 | [v3.8.0-alpha.1](docs/release-v3.8.0-alpha.1.md) | 2026-12-01 | 引擎更名 posix-cputimers 98260 + 强制引导；W9025 DZJ1 / S24 FE UFEZJ6；EZK1 结论更正（待定标） |
 | [v3.7.2](docs/release-v3.7.2.md) | 2026-11-28 | DZJ3 提升为已实测并进入 s24 官方包（11 条）；扩展到 SM-S9210（e1q） |
 | [v3.7.1](docs/release-v3.7.1.md) | 2026-11-28 | 修复 3.7.0 载荷打包：补回 DZJ3/S24 FE 等 9 个条目到 all/exp，s24/fold/w 补回实测条目 |
