@@ -21,7 +21,7 @@
 
 | 版本 | 时间 | 要点 |
 |---|---|---|
-| [v3.8.0-alpha.4](release-v3.8.0-alpha.4.md) | 2026-12-05 | 国行 DZJ3 之后判定已修复 |
+| [v3.8.0-beta.1](release-v3.8.0-beta.1.md) | 2026-12-05 | 撤回 alpha.4 错误拦截 |
 | [v3.8.0-alpha.3](release-v3.8.0-alpha.3.md) | 2026-12-05 | EZK1 重新定标 |
 | [v3.8.0-alpha.2](release-v3.8.0-alpha.2.md) | 2026-12-05 | F9560 DZJ1 支持 |
 | [v3.8.0-alpha.1](release-v3.8.0-alpha.1.md) | 2026-12-01 | 引擎更名 + 98260 引导；W9025/UFEZJ6；EZK1 更正 |

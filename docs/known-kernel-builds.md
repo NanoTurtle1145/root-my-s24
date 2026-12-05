@@ -54,21 +54,21 @@ p1pkin 在 #53 指出 XDA 上已有 98260/SamTimer 在 EZK1 上成功的案例�
 > 教训：同构建号 + 不同构建日期只能说明"内核被重编"，不能直接推断"漏洞被修复"；
 > 必须看 vmlinux 或真机验证，再用 XDA/社区证据交叉验证。
 
-## 国行（CHC）DZJ3 之后的固件：两条链都已修复（2026-12-05 补充）
+## 更正（2026-12-05）：DZK2 **没有**修复 98260 / 43499
 
-维护者确认：**国行固件从 DZJ3 之后（不含 DZJ3 本身）开始，98260（posix-cputimers）和
-43499（GhostLock）两条链都被修复**，包括但不限于：
+此前记录过"国行 DZJ3 之后两条链都已修复"，该结论**已撤回**。实际下载 `S9280ZCS6DZK2`
+的 boot.img 恢复 vmlinux 后，与同分支（6.1.145 + 3254743）的 DZH3（2026-08-12）逐函数对比：
 
-| 构建 | 内核 release | 说明 |
-|---|---|---|
-| S9280ZCS6DZK1 / S9280ZCS6DZK2 | 6.1.145-…-3254743 | 修复，无法 root |
-| S9210ZCS6DZK2 | 6.1.145-…-3254743 | 修复，无法 root |
+| 路径 | DZH3 → DZK2 |
+|---|---|
+| `do_timer_create` / `prepare_creds` / `dup_task_struct` | 逐字节相同 |
+| `exit_itimers` / `posix_cpu_timers_exit(_group)` | 逐字节相同 |
+| `begin_new_exec` 的定时器清理调用顺序 | 相同（仅多 dma-buf 两个调用） |
+| `rt_mutex_adjust_prio_chain` / `futex_*` / `exit_robust_list`（43499） | 逐字节相同 |
 
-关键补充：**rev bit 仍然是 4**，也就是 bootloader 不会阻止回滚 —— 可以 Odin 刷回同 CSC 的
-DZJ3 固件后再用本工具。App 从 v3.8.0-alpha.4 起对这类机器：
+DZK2 只是重编后地址偏移变了（timer `0x8193520`、cred `0x80e5158`、task `0x80ac27c`），
+安全补丁级别还是 2026-10-05。结论：
 
-- 不再展示任何 98260 / GhostLock 条目（`coversBuild` 直接判不覆盖）
-- 在机型页显示明确提示：已修复两条链，只能回滚到 DZJ3
-
-> 注意：国际版 EZK1（S928BXXS6EZK1 / S928WVLU6EZK1 / S928U1UES6EZK1）是重建内核，
-> 98260 未被修复，**不属于**本节的「已修复」范畴，仍按 EZK1 专用 target 支持。
+- 代码层面看不到 98260 / 43499 的修复；DZK2 很可能仍可打，但**需要真机验证**
+- v3.8.0-alpha.4 里"国行 DZJ3 之后一律拦截"的逻辑已撤回（Release 也已删除）
+- 如果真机实测失败，才说明是 config/运行时策略级缓解，届时再按实测数据收紧

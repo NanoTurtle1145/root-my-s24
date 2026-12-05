@@ -218,7 +218,7 @@ app/src/main/assets/samtimer/targets/<TAG>/ksud       # 可选，公共 3.2.5 �
 
 | 版本 | 时间 | 要点 |
 |---|---|---|
-| [v3.8.0-alpha.4](docs/release-v3.8.0-alpha.4.md) | 2026-12-05 | 国行 DZJ3 之后（DZK1/DZK2）判定为已修复两条链，提示回滚 |
+| [v3.8.0-beta.1](docs/release-v3.8.0-beta.1.md) | 2026-12-05 | 撤回 alpha.4 错误拦截；EZK1/F9560/W9025 支持 |
 | [v3.8.0-alpha.3](docs/release-v3.8.0-alpha.3.md) | 2026-12-05 | EZK1 重新定标（三处 +0x1c），恢复 98260 支持（untested） |
 | [v3.8.0-alpha.2](docs/release-v3.8.0-alpha.2.md) | 2026-12-05 | 新增 SM-F9560 Z Fold6 DZJ1；UFEZJ6 载荷待重编 |
 | [v3.8.0-alpha.1](docs/release-v3.8.0-alpha.1.md) | 2026-12-01 | 引擎更名 posix-cputimers 98260 + 强制引导；W9025 DZJ1 / S24 FE UFEZJ6；EZK1 结论更正（待定标） |
