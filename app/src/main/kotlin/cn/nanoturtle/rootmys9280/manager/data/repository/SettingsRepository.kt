@@ -27,7 +27,7 @@ class SettingsRepository(context: Context) : StoreSettings, cn.nanoturtle.rootmy
     private val _themeMode = MutableStateFlow(prefs.getString("theme_mode", "system") ?: "system")
     override val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
-    private val _dynamicColor = MutableStateFlow(prefs.getBoolean("dynamic_color", false))
+    private val _dynamicColor = MutableStateFlow(prefs.getBoolean("dynamic_color", true))
     override val dynamicColor: StateFlow<Boolean> = _dynamicColor.asStateFlow()
 
     private val _amoledBlack = MutableStateFlow(prefs.getBoolean("amoled_black", false))
