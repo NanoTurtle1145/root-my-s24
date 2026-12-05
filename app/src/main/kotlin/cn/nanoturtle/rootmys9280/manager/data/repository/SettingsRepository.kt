@@ -27,7 +27,7 @@ class SettingsRepository(context: Context) : StoreSettings, cn.nanoturtle.rootmy
     private val _themeMode = MutableStateFlow(prefs.getString("theme_mode", "system") ?: "system")
     override val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
-    private val _dynamicColor = MutableStateFlow(prefs.getBoolean("dynamic_color", true))
+    private val _dynamicColor = MutableStateFlow(prefs.getBoolean("dynamic_color", false))
     override val dynamicColor: StateFlow<Boolean> = _dynamicColor.asStateFlow()
 
     private val _amoledBlack = MutableStateFlow(prefs.getBoolean("amoled_black", false))
@@ -520,7 +520,7 @@ class SettingsRepository(context: Context) : StoreSettings, cn.nanoturtle.rootmy
 
     private companion object {
         /** The Winged Victory's patina. Kept as a literal so this file needs no UI imports. */
-        const val DEFAULT_SEED_COLOR = 0xFF6ABFCF.toInt()
+        const val DEFAULT_SEED_COLOR = 0xFF3B82F6.toInt()
 
         /**
          * Must match an `AmbienceKind` key. An unknown one falls back harmlessly, but a stored
