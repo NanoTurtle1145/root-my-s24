@@ -475,6 +475,6 @@ Auto-save log</string>
     <string name="logs_history_button">History</string>
     <string name="firmware_kernel_build">Kernel build %1$s</string>
     <string name="firmware_kernel_unsupported">Kernel build %1$s (EZK1) is a rebuilt kernel: the current 98260 payload does not match and reboots. A dedicated payload is being calibrated — not available yet.</string>
-    <string name="rootflow_engine_ghostlock_stale">GhostLock 43499 is fixed/unusable on this kernel (0–5% in cloud logs). Switch to posix-cputimers 98260.</string>
+    <string name="rootflow_engine_ghostlock_stale">This kernel only supports posix-cputimers 98260: GhostLock 43499 is unusable here (0–5% in cloud logs), so the option is disabled.</string>
     <string name="firmware_post_dzj3_unsupported">This build (China, newer than DZJ3) has both cputimer and ghostlock patched — no engine can root it. The rev bit is still 4, so you can roll back to DZJ3 with Odin (same CSC) and use this tool (back up your data first).</string>
 </resources>

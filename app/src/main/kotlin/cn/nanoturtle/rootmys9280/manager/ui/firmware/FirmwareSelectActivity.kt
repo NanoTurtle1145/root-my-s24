@@ -762,6 +762,10 @@ private fun SelectionTabs(
                         SegmentedButton(
                             selected = engine == engineEffective,
                             onClick = { vm.setEngine(engine) },
+                              enabled = !(
+                                  engine == RootViewModel.Engine.GHOSTLOCK_43499 &&
+                                      firmwareVersion.engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260
+                                  ),
                             shape = SegmentedButtonDefaults.itemShape(index, engineOptions.size),
                             label = {
                                 Text(
@@ -780,9 +784,7 @@ private fun SelectionTabs(
                 Spacer(Modifier.height(6.dp))
                 // 普及 98260：该固件内核已有 posix-cputimers 98260 定标载荷时，
                 // 继续选 GhostLock(43499) 基本不可用（云端成功率 0%–5%），直接在界面上劝退。
-                if (engineEffective == RootViewModel.Engine.GHOSTLOCK_43499 &&
-                    firmwareVersion.engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260
-                ) {
+                  if (firmwareVersion.engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),

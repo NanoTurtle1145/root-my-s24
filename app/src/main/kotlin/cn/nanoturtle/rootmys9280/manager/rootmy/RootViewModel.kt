@@ -932,6 +932,9 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     /** 实际生效的引擎：偏好可用就用它，否则退回固件条目默认。 */
     fun engineEffective(v: FirmwareVersion, pref: Engine? = _enginePref.value): Engine {
         val options = engineOptionsFor(v)
+          // 98260 定标固件：GhostLock 已失效（UI 里已禁用）；这里再兜一层，
+          // 避免旧偏好（KEY_ENGINE=GHOSTLOCK_43499）残留把引擎拉回 GhostLock。
+          if (v.engine == Engine.POSIX_CPUTIMERS_98260) return Engine.POSIX_CPUTIMERS_98260
         return pref?.takeIf { it in options } ?: if (v.engine in options) v.engine else options.first()
     }
 
@@ -2111,24 +2114,6 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             throw IllegalStateException(
                 "该 EZK1 构建（$deviceBuildTag）暂无专用 98260 载荷，正在定标。请留意后续版本"
             )
-        }
-
-        // 1.55 引擎防误选：本机内核明明有 posix-cputimers 98260 的定标载荷，
-        // 却选了 GhostLock(43499) —— 43499 在这些内核上已修复/基本不可用（云端日志里
-        // DZJ3 的 GhostLock 成功率 0%、EZJB/EZJ1 只有 2.7%–5.1%），直接拦下并引导切换。
-        if (engineEffective(firmwareVersion) == Engine.GHOSTLOCK_43499) {
-            val recommended = detectRecommendedTarget()
-            if (recommended != null && recommended.engine == Engine.POSIX_CPUTIMERS_98260) {
-                appendLog(
-                    "✗ 本机内核应使用 ${Engine.POSIX_CPUTIMERS_98260.displayName}：" +
-                        "检测到 ${recommended.device} · ${recommended.label}（${recommended.coveredLabel}）"
-                )
-                appendLog("✗ 当前选的是 GhostLock 43499 —— 该内核上 43499 已修复/基本不可用")
-                throw IllegalStateException(
-                    "本机应使用 ${Engine.POSIX_CPUTIMERS_98260.displayName} 引擎（GhostLock 43499 在该内核已失效）。" +
-                        "请回机型页点「使用推荐配置」后再试"
-                )
-            }
         }
 
         // 1.6 引擎分流：SamTimer(98260) 走独立的 UMH pipe 链路，不经过 GhostLock 的载荷/helper
