@@ -147,7 +147,7 @@ fun WingedVictory() {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground),
+            painter = painterResource(id = R.drawable.ic_splash_logo),
             contentDescription = null,
             tint = Color.Unspecified,
             // The drawable is a 512px square whose subject runs in the safe middle, so it is given
