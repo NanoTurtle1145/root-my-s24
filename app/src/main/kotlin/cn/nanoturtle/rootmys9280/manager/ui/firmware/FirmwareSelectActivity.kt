@@ -751,86 +751,36 @@ private fun SelectionTabs(
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                Text(
-                    text = stringResource(R.string.rootflow_engine_tab_title),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.height(8.dp))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    engineOptions.forEachIndexed { index, engine ->
-                        SegmentedButton(
-                            selected = engine == engineEffective,
-                            onClick = { vm.setEngine(engine) },
-                              enabled = !(
-                                  engine == RootViewModel.Engine.GHOSTLOCK_43499 &&
-                                      firmwareVersion.engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260
-                                  ),
-                            shape = SegmentedButtonDefaults.itemShape(index, engineOptions.size),
-                            label = {
-                                Text(
-                                    stringResource(
-                                        if (engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260) {
-                                            R.string.rootflow_engine_samtimer
-                                        } else {
-                                            R.string.rootflow_engine_ghostlock
-                                        }
+                  if (engineOptions.size > 1) {
+                    Text(
+                        text = stringResource(R.string.rootflow_engine_tab_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        engineOptions.forEachIndexed { index, engine ->
+                            SegmentedButton(
+                                selected = engine == engineEffective,
+                                onClick = { vm.setEngine(engine) },
+                                shape = SegmentedButtonDefaults.itemShape(index, engineOptions.size),
+                                label = {
+                                    Text(
+                                        stringResource(
+                                            if (engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260) {
+                                                R.string.rootflow_engine_samtimer
+                                            } else {
+                                                R.string.rootflow_engine_ghostlock
+                                            }
+                                        )
                                     )
-                                )
-                            },
-                        )
+                                },
+                            )
+                        }
                     }
-                }
+                  }
                 Spacer(Modifier.height(6.dp))
                 // 普及 98260：该固件内核已有 posix-cputimers 98260 定标载荷时，
-                // 继续选 GhostLock(43499) 基本不可用（云端成功率 0%–5%），直接在界面上劝退。
-                  if (firmwareVersion.engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.rootflow_engine_ghostlock_stale),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(10.dp),
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
-                }
-
-                if (engineEffective == RootViewModel.Engine.POSIX_CPUTIMERS_98260 && ksuEffective == "3.3.0") {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.rootflow_ksu330_warning),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(10.dp),
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
-                }
-                Spacer(Modifier.height(6.dp))
-                  if (engineEffective == RootViewModel.Engine.POSIX_CPUTIMERS_98260) {
-                      Spacer(Modifier.height(6.dp))
-                      Surface(
-                          modifier = Modifier.fillMaxWidth(),
-                          shape = RoundedCornerShape(10.dp),
-                          color = MaterialTheme.colorScheme.errorContainer,
-                      ) {
-                          Text(
-                              text = stringResource(R.string.rootflow_engine_98260_warning),
-                              style = MaterialTheme.typography.labelSmall,
-                              color = MaterialTheme.colorScheme.onErrorContainer,
-                              modifier = Modifier.padding(10.dp),
-                          )
-                      }
-                  }
 
                 Text(
                     text =

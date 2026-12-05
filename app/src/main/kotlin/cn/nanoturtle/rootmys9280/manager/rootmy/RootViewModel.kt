@@ -924,7 +924,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     /** 该固件条目可选的引擎：EZIF 这类 98260 画像可以二选一，其余只有 GhostLock。 */
     fun engineOptionsFor(v: FirmwareVersion): List<Engine> =
         if (v.engine == Engine.POSIX_CPUTIMERS_98260) {
-            listOf(Engine.GHOSTLOCK_43499, Engine.POSIX_CPUTIMERS_98260)
+            listOf(Engine.POSIX_CPUTIMERS_98260)
         } else {
             listOf(Engine.GHOSTLOCK_43499)
         }
