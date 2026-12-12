@@ -1,9 +1,15 @@
 package cn.nanoturtle.rootmys9280.ui
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+// material3 1.5.x 的 AlertDialog 用全屏 edge-to-edge 背板、内容 maxWidth 放宽到 560.dp，
+// 高 density 设备上几乎撑满屏宽。统一收紧到常规对话框宽度。
+private val DialogWidth = Modifier.widthIn(max = 320.dp)
 
 /**
  * A hook a host installs to re-apply its in-composition language override inside a new window.
@@ -44,7 +50,7 @@ fun SharedAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = { localize(confirmButton) },
-        modifier = modifier,
+        modifier = modifier.then(DialogWidth),
         dismissButton = dismissButton?.let { { localize(it) } },
         icon = icon?.let { { localize(it) } },
         title = title?.let { { localize(it) } },

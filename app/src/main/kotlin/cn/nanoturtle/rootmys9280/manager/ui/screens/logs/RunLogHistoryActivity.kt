@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -142,6 +143,7 @@ private fun RunLogHistoryContent(onBack: () -> Unit) {
 
     viewing?.let { (code, text) ->
         AlertDialog(
+            modifier = Modifier.widthIn(max = 320.dp),
             onDismissRequest = { viewing = null },
             title = { Text(stringResource(R.string.logs_history_detail, code)) },
             text = {

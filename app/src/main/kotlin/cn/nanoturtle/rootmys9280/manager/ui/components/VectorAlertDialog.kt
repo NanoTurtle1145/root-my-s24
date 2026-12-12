@@ -1,9 +1,17 @@
 package cn.nanoturtle.rootmys9280.manager.ui.components
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import cn.nanoturtle.rootmys9280.manager.ui.theme.LocalizedOverlay
+
+/**
+ * material3 1.5.x 的 AlertDialog 底层是全屏 edge-to-edge 背板，内容 maxWidth 默认放宽到 560.dp
+ * ——在高 density 设备上会几乎撑满屏宽。统一收紧到常规对话框宽度。
+ */
+private val DialogWidth = Modifier.widthIn(max = 320.dp)
 
 /**
  * Material's dialog, in the language the user chose.
@@ -30,7 +38,7 @@ fun VectorAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = { LocalizedOverlay(confirmButton) },
-        modifier = modifier,
+        modifier = modifier.then(DialogWidth),
         dismissButton = dismissButton?.let { { LocalizedOverlay(it) } },
         icon = icon?.let { { LocalizedOverlay(it) } },
         title = title?.let { { LocalizedOverlay(it) } },

@@ -5,6 +5,7 @@ import android.text.format.Formatter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ fun ConfirmInstall(
     val size = Formatter.formatShortFileSize(context, asset.size)
 
     AlertDialog(
+        modifier = Modifier.widthIn(max = 320.dp),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.store_confirm_title, module?.title ?: packageName)) },
         text = {

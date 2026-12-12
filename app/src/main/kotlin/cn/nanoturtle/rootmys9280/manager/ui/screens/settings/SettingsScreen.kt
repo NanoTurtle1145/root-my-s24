@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -234,6 +235,7 @@ fun SettingsScreen(
 
     pendingRelease?.let { latest ->
         androidx.compose.material3.AlertDialog(
+            modifier = Modifier.widthIn(max = 320.dp),
             onDismissRequest = { pendingRelease = null },
             title = { Text(stringResource(R.string.update_new_title, latest.versionName)) },
             text = {

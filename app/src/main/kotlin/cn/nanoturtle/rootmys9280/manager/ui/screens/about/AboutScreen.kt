@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -163,6 +164,7 @@ fun AboutScreen(
 
     if (showForumDialog) {
         AlertDialog(
+            modifier = Modifier.widthIn(max = 320.dp),
             onDismissRequest = { if (!forumBusy) showForumDialog = false },
             title = { Text(stringResource(R.string.about_forum_dialog_title)) },
             text = {
@@ -558,6 +560,7 @@ private fun LicenseDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
+        modifier = Modifier.widthIn(max = 320.dp),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

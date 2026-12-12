@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -174,6 +175,7 @@ private fun RootFlowContent(
     }
     if (showKsuDetail) {
         AlertDialog(
+            modifier = Modifier.widthIn(max = 320.dp),
             onDismissRequest = { showKsuDetail = false },
             title = { Text(stringResource(R.string.ksu_detail_title)) },
             text = {
@@ -192,6 +194,7 @@ private fun RootFlowContent(
 
     if (donationMilestone > 0) {
         AlertDialog(
+            modifier = Modifier.widthIn(max = 320.dp),
             onDismissRequest = { donationMilestone = 0 },
             title = {
                 Text(stringResource(R.string.donation_title))
@@ -225,6 +228,7 @@ private fun RootFlowContent(
     // 构建不匹配：先问一句再跑，避免拿另一个构建的载荷白跑几十轮
     buildMismatch?.let { message ->
         AlertDialog(
+            modifier = Modifier.widthIn(max = 320.dp),
             onDismissRequest = { vm.dismissBuildMismatch() },
             title = { Text(stringResource(R.string.rootflow_build_mismatch_title)) },
             text = { Text(message) },
@@ -244,6 +248,7 @@ private fun RootFlowContent(
     // Shizuku 被系统回收：给出可执行的出路，而不是让用户反复点开始
     if (shizukuLost) {
         AlertDialog(
+            modifier = Modifier.widthIn(max = 320.dp),
             onDismissRequest = { vm.dismissShizukuLost() },
             title = { Text(stringResource(R.string.rootflow_shizuku_lost_title)) },
             text = { Text(stringResource(R.string.rootflow_shizuku_lost_body)) },
@@ -264,6 +269,7 @@ private fun RootFlowContent(
     // 上传在后台协程里做，结果用 Toast 告诉用户，不阻塞界面。
     if (uploadPrompt) {
         AlertDialog(
+            modifier = Modifier.widthIn(max = 320.dp),
             onDismissRequest = { vm.dismissUploadPrompt() },
             title = { Text(stringResource(R.string.log_upload_prompt_title)) },
             text = { Text(stringResource(R.string.log_upload_prompt_body)) },
