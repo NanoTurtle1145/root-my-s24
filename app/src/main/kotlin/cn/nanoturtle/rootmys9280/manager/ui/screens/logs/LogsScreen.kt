@@ -1,9 +1,14 @@
 package cn.nanoturtle.rootmys9280.manager.ui.screens.logs
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -75,14 +81,14 @@ fun LogsScreen(
             subtitle = stringResource(R.string.logs_subtitle),
             modifier = Modifier.padding(top = 24.dp),
         )
-        Row(
+        // 六个操作在窄屏放不进一行：FlowRow 自动换行，避免末尾的 Clear 被挤出屏幕、文字竖排裁切。
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             TextButton(onClick = { brief = !brief }) {
                 Text(if (brief) stringResource(R.string.logs_detail) else stringResource(R.string.logs_brief))
             }
-            Spacer(Modifier.weight(1f))
             TextButton(
                 onClick = {
                     scope.launch {
@@ -159,7 +165,7 @@ fun LogsScreen(
                                 bottomStart = if (isLast) 20.dp else 4.dp,
                                 bottomEnd = if (isLast) 20.dp else 4.dp,
                             ),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().animateItem(),
                     ) {
                         Text(
                             text = line.text,
@@ -180,10 +186,12 @@ fun LogsScreen(
             vm.ksuVersionEffective(vm.firmwareVersion).startsWith("3.3")
         androidx.compose.animation.AnimatedVisibility(
             visible = canSoftReboot,
-            enter = androidx.compose.animation.slideInVertically(initialOffsetY = { it }) +
-                androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.slideOutVertically(targetOffsetY = { it }) +
-                androidx.compose.animation.fadeOut(),
+            enter =
+                slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()) { it } +
+                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit =
+                slideOutVertically(MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()) { it } +
+                    fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
             modifier =
                 Modifier.align(Alignment.BottomCenter)
                     // 再兜一层：脚手架在浮动导航模式下不消费底部 inset（外层 NavDisplay 已补，

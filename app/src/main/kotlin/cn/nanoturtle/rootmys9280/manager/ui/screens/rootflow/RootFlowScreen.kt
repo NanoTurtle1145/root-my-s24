@@ -3,6 +3,7 @@ package cn.nanoturtle.rootmys9280.manager.ui.screens.rootflow
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,11 +33,14 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
+import androidx.graphics.shapes.Morph
 import androidx.compose.runtime.Composable
 import cn.nanoturtle.rootmys9280.manager.ui.navigation.LocalNavigator
 import cn.nanoturtle.rootmys9280.manager.ui.navigation.TopLevelRoute
 import cn.nanoturtle.rootmys9280.manager.rootmy.Announcer
 import cn.nanoturtle.rootmys9280.manager.ui.components.AnnouncerCard
+import cn.nanoturtle.rootmys9280.manager.ui.components.MorphShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.LaunchedEffect
@@ -476,15 +480,28 @@ private fun RootFlowContent(
                             LoadingIndicator(modifier = Modifier.size(20.dp))
                         }
                         if (state.rooted) {
+                            // MD3E: the success badge morphs from a circle into the cookie shape
+                            // on the spatial channel, instead of appearing as a static rounded box.
+                            val morph =
+                                remember {
+                                    Morph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided)
+                                }
+                            val progress = remember { Animatable(0f) }
+                            val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+                            LaunchedEffect(state.rooted) {
+                                progress.animateTo(1f, spatial)
+                            }
+                            val badgeShape =
+                                remember(morph) { MorphShape(morph) { progress.value } }
                             Surface(
-                                shape = MaterialTheme.shapes.small,
+                                shape = badgeShape,
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ) {
                                 Text(
                                     "✓ ${stringResource(R.string.rootflow_done)}",
                                     style = MaterialTheme.typography.labelMedium,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                                 )
                             }
                         }

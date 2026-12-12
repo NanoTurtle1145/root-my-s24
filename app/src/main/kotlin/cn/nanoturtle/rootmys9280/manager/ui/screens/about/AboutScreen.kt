@@ -67,6 +67,7 @@ import androidx.core.graphics.drawable.toBitmap
 import cn.nanoturtle.rootmys9280.manager.BuildConfig
 import cn.nanoturtle.rootmys9280.manager.R
 import cn.nanoturtle.rootmys9280.manager.ui.theme.VectorMono
+import cn.nanoturtle.rootmys9280.manager.ui.theme.VectorSectionTitle
 
 /** 分组卡片里的行用透明容器色，避免 ListItem 在 Card 内再叠一层色块。 */
 private val cardRowColors
@@ -258,7 +259,7 @@ fun AboutScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("RootMyS24", style = MaterialTheme.typography.titleLarge)
+                Text("RootMyS24", style = VectorSectionTitle)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",

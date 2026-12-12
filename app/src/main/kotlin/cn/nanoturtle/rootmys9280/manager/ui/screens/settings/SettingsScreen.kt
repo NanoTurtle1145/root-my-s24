@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -37,8 +38,8 @@ import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Card
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -48,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -310,22 +312,30 @@ fun SettingsScreen(
         }
 
         item {
+            // MD3E connected toggle: the checked tab morphs into a pill, and the pair shares one
+            // container edge instead of reading as two unrelated chips.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                FilterChip(
-                    selected = settingsTab == 0,
-                    onClick = { settingsTab = 0 },
-                    label = { Text(stringResource(R.string.settings_tab_common)) },
-                )
-                FilterChip(
-                    selected = settingsTab == 1,
-                    onClick = { settingsTab = 1 },
-                    label = { Text(stringResource(R.string.settings_tab_advanced)) },
-                )
+                ToggleButton(
+                    checked = settingsTab == 0,
+                    onCheckedChange = { checked -> if (checked) settingsTab = 0 },
+                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                ) {
+                    Text(stringResource(R.string.settings_tab_common))
+                }
+                ToggleButton(
+                    checked = settingsTab == 1,
+                    onCheckedChange = { checked -> if (checked) settingsTab = 1 },
+                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                ) {
+                    Text(stringResource(R.string.settings_tab_advanced))
+                }
             }
         }
 

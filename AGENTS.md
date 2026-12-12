@@ -114,5 +114,5 @@ keytool -genkeypair -v -keystore my.keystore -alias mykey \
   放两个子项会重叠（设置页「禁用 KSU 模块」+「隐藏 su 兼容模式」真实踩过）。
 - 触控目标 ≥ 48 dp；行内图标 20/24 dp；空状态图标 72 dp；搜索框圆角 28 dp。
 - 颜色只用 `MaterialTheme.colorScheme.*`；卡片内行用 `cardRowColors`（transparent）。
-- 本仓库 Material3 版本不能用 `SegmentedButton`（解析不到），分段选择用 `FilterChip` 拼。
+- `SegmentedButton` 自 material3 `1.5.0-alpha25` 起可用（见 `docs/UI-GUIDELINES.md`）；少于 3 项仍可用 `FilterChip` 拼，二者按语义选择。
 - 改完在真机看一眼：暗色 + AMOLED + `fontScale 1.3` 下不能截断/重叠。

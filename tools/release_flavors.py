@@ -157,7 +157,14 @@ def main():
     ap.add_argument('--skip-server', action='store_true')
     ap.add_argument('--notes', default='')
     ap.add_argument('--notes-file', default='', help='发布说明 Markdown 文件')
+    ap.add_argument('--target-commitish', default='',
+                    help='release tag 指向的 ref；默认取当前分支，避免从分支发版时 tag 落到 main')
     args = ap.parse_args()
+
+    # 从 feature 分支发 beta 时，tag 必须指向该分支，否则 tag 对应的源码与 APK 内容不符，
+    # 日后按 tag 取源码复现构建会得到未重构的版本。
+    if not args.target_commitish:
+        args.target_commitish = git('rev-parse', '--abbrev-ref', 'HEAD') or 'main'
 
     if args.notes_file:
         args.notes = open(args.notes_file, encoding='utf-8').read()
@@ -220,7 +227,7 @@ def main():
     url = None
     if not args.skip_github:
         rc, rel = gh_api('POST', 'https://api.github.com/repos/%s/releases' % REPO, {
-            'tag_name': tag, 'target_commitish': 'main',
+            'tag_name': tag, 'target_commitish': args.target_commitish,
             'name': 'RootMyS24 %s' % version_name,
             'body': args.notes or '分系列发布：%s' % ', '.join(flavors),
             'prerelease': args.channel != 'stable', 'draft': False,

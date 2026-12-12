@@ -5,6 +5,11 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import cn.nanoturtle.rootmys9280.manager.R
@@ -82,7 +88,19 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
-            when (step) {
+            // MD3E: wizard steps advance on a shared axis — a short horizontal slide on the spatial
+            // channel plus a fade on the effects channel, both read from the expressive motion scheme.
+            val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+            val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+            AnimatedContent(
+                targetState = step,
+                transitionSpec = {
+                    (fadeIn(effects) + slideInHorizontally(spatial) { it / 12 })
+                        .togetherWith(fadeOut(effects))
+                },
+                label = "onboarding-step",
+            ) { currentStep ->
+            when (currentStep) {
                 // 第 1 步：必读指南。读完点按钮才放行，避免用户不知道临时 root 的性质就去安装 LKM。
                 0 -> {
                     Column(Modifier.fillMaxSize()) {
@@ -167,6 +185,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                     }
                 }
             }
+            } // AnimatedContent
         }
     }
 }

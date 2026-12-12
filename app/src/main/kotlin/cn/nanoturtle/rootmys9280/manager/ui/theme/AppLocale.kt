@@ -8,11 +8,11 @@ import android.content.res.Resources
 import android.os.LocaleList
 import android.view.View
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -74,12 +74,16 @@ fun LocalizedContent(content: @Composable () -> Unit) {
     ) {
         // The whole app is about to say something different, and a cut makes that read as a
         // glitch. Crossfading it makes the change look like the thing the user just asked for.
+        // Expressive effects channel: a whole-app language switch settles on the slower effects
+        // spring, not a hand-timed 320/180 ms pair. The spec is read here because a transitionSpec
+        // lambda is not a composable context (same pattern as VectorApp's page transitions).
+        val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 @Suppress("UnusedContentLambdaTargetStateParameter")  // 语言切换动画不需要按 targetState 区分内容
         AnimatedContent(
             targetState = tag,
             transitionSpec = {
-                (fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.985f))
-                    .togetherWith(fadeOut(tween(180)))
+                (fadeIn(effects) + scaleIn(effects, initialScale = 0.985f))
+                    .togetherWith(fadeOut(effects))
             },
             label = "language",
         ) {

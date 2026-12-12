@@ -1,5 +1,7 @@
 package cn.nanoturtle.rootmys9280.manager.ui.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.font.FontFamily
@@ -34,3 +36,14 @@ val VectorLogLine: TextStyle =
         // A log line is machine output; it is read in the order it was written, always.
         textDirection = TextDirection.Ltr,
     )
+
+/**
+ * MD3E emphasized scale, named by where it is used rather than by size so call sites do not
+ * hard-code a role. These are composable getters: they read MaterialTheme at use time, so the
+ * app's theme/type changes are respected without passing a Typography around.
+ */
+val VectorScreenTitle: TextStyle
+    @Composable get() = MaterialTheme.typography.headlineSmallEmphasized
+
+val VectorSectionTitle: TextStyle
+    @Composable get() = MaterialTheme.typography.titleLargeEmphasized
