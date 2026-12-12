@@ -5,6 +5,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +22,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -480,8 +483,10 @@ private fun RootFlowContent(
                             LoadingIndicator(modifier = Modifier.size(20.dp))
                         }
                         if (state.rooted) {
-                            // MD3E: the success badge morphs from a circle into the cookie shape
-                            // on the spatial channel, instead of appearing as a static rounded box.
+                            // MD3E: morph is applied to a SQUARE icon chip only — Morph polygons are
+                            // normalised to a unit square, so stretching one across a wide text
+                            // pill distorts the cookie into a wavy strip. The chip keeps its aspect
+                            // ratio; the pill around it uses the expressive shape token.
                             val morph =
                                 remember {
                                     Morph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided)
@@ -491,18 +496,41 @@ private fun RootFlowContent(
                             LaunchedEffect(state.rooted) {
                                 progress.animateTo(1f, spatial)
                             }
-                            val badgeShape =
+                            val chipShape =
                                 remember(morph) { MorphShape(morph) { progress.value } }
                             Surface(
-                                shape = badgeShape,
+                                shape = MaterialTheme.shapes.extraLarge,
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ) {
-                                Text(
-                                    "✓ ${stringResource(R.string.rootflow_done)}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                )
+                                Row(
+                                    modifier =
+                                        Modifier.padding(
+                                            horizontal = 12.dp,
+                                            vertical = 6.dp,
+                                        ),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Surface(
+                                        shape = chipShape,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.size(22.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                Icons.Rounded.Check,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp),
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        stringResource(R.string.rootflow_done),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
                             }
                         }
                     }
