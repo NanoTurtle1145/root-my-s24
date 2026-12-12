@@ -345,6 +345,12 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "34343818",
         ),
+        // S928B EZK1 的 GhostLock 通道（RMG 定标，0 unresolved）：98260 target 仍失败时
+        // 可用它验证 43499 是否在 EZK1 上空仍可打；untested，仅 all/exp。
+        S928BEZK1GL("cve-2026-43499-S928BXXS6EZK1", "One UI 9.0", "SM-S928B 欧版 S24 Ultra · EZK1(GhostLock)", "EZK1", Region.HONGKONG_TAIWAN, "ksud-32525", tested = false),
+        // S921E DZK1 与 S928B EZK1 内核符号 100% 同集合（仅 6 个 rodata 串偏移差 0xE），
+        // 复用同一份 GhostLock 载荷；untested，all/exp。
+        S921EEZK1("cve-2026-43499-S921EXXS3DZK1", "One UI 9.0", "SM-S921E 全球版 S24 · DZK1(GhostLock)", "DZK1", Region.HONGKONG_TAIWAN, "ksud-32525", tested = false),
 
         S928BEZJ1(
             "cve-2026-43499",
@@ -391,6 +397,9 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         F9560DZJ1("cve-2026-43499", "One UI 8.5", "SM-F9560 国行 Z Fold6", "DZJ1", Region.CHINA, "ksud-32525", tested = true, engine = Engine.POSIX_CPUTIMERS_98260),
         // F956NKSU4EZIH（韩版 Fold6）：6 个独立 install 用 S928B EZIF 载荷成功
         F956NEZIH("cve-2026-43499-S928BXXU6EZIF", "One UI 9.0", "SM-F956N 韩版 Z Fold6", "EZIH", Region.KOREA, "ksud-ezif-32601", tested = true),
+        // F956NKSS4EZK1（韩版 Fold6，2026-11-18 重编内核）：GhostLock 按本机 Image 定标
+        // （RMG 流程，0 unresolved），untested，先放 all/exp
+        F956NEZK1("cve-2026-43499-F956NKSS4EZK1", "One UI 9.0", "SM-F956N 韩版 Z Fold6", "EZK1", Region.KOREA, "ksud-32525", tested = false),
         // W9025ZCS4DZH5（W25 国行）：3 个独立 install 用 DZF2 载荷成功
         W9025DZH5("cve-2026-43499", "One UI 8.5", "W9025 国行 心系天下 W25", "DZH5", Region.CHINA, "ksud-selected", tested = true),
         // W9025ZCS4DZJ1（W25 国行 DZJ1，One UI 8.5）：issue #58 实测该内核与 S9280ZCS6DZJ3
