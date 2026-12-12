@@ -207,6 +207,12 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         S9280DZE2("cve-2026-43499-S9280ZCS6DZE2", "One UI 8.5", "S24 全系 · 国行", "DZE2", Region.CHINA, "ksud-selected", tested = false),
         S9280DZF2("cve-2026-43499-S9280ZCS6DZF2", "One UI 8.5", "S24 全系 · 国行", "DZF2", Region.CHINA, "ksud-selected", tested = false),
         S9280DZG1("cve-2026-43499-S9280ZCS6DZG1", "One UI 8.5", "S24 全系 · 国行", "DZG1", Region.CHINA, "ksud-selected", tested = false),
+        // —— 2026-11 重建内核（3254743）：GhostLock 载荷按各自 Image 定标（RMG 流程，0 unresolved）——
+        // DZI1/DZK2 的 98260 定标尚未完成，先用 43499 通道；payload 为 app.release.so（104128）
+        S9260DZI1("cve-2026-43499-S9260ZCS6DZI1", "One UI 8.5", "S24 全系 · 国行 S24+", "DZI1", Region.CHINA, "ksud-selected", tested = false),
+        S9280DZK2("cve-2026-43499-S9280ZCS6DZK2", "One UI 8.5", "S24 全系 · 国行", "DZK2", Region.CHINA, "ksud-selected", tested = false),
+        // e1q/e3q 的 DZK2 内核仅 7 个 rodata 符号地址差 0x3b，复用 e3q 载荷
+        S9210DZK2("cve-2026-43499-S9210ZCS6DZK2", "One UI 8.5", "S24 全系 · 国行 S24", "DZK2", Region.CHINA, "ksud-selected", tested = false),
         S9280HDZG1("cve-2026-43499-S9280ZHS6DZG1", "One UI 8.5", "S24 全系 · 外版", "DZG1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         // S9210 港版 One UI 8.0（Android 16 / kernel 6.1.128 / 构建号 31999054）——issue #20 适配。
         // 与 e3q 的 CZA1 同内核构建号，但 e1q 是 Exynos 2400、e3q 是骁龙 8 Gen 3，
