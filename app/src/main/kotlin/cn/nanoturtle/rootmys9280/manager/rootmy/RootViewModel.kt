@@ -624,7 +624,30 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     /** 当前阶段（由 [n/5] 标题行驱动） */
     private var currentStage = 0
 
-    private val payloadName: String get() = firmwareVersion.assetName
+    /**
+     * 实际推送的 GhostLock 载荷。
+     *
+     * 宽范围条目（如「S24 全系 国行 DZE2–DZH3」）的 assetName 是通用版
+     * `cve-2026-43499`（按 EZIF 布局编译），但 APK 里同时带了按构建号命名的
+     * per-firmware 载荷；设备构建号恰好有专属载荷时必须优先用它，否则会把
+     * EZIF 布局的 p0 profile 打到别的内核上（issue #65：p0 write status=256）。
+     */
+    private val payloadName: String
+        get() {
+            val entryAsset = firmwareVersion.assetName
+            if (entryAsset == "cve-2026-43499") {
+                val tag = effectiveBuildTag
+                if (tag.isNotBlank() && tag != "unknown") {
+                    val perBuild = "cve-2026-43499-$tag"
+                    val exists = runCatching {
+                        app.assets.open(perBuild).close()
+                        true
+                    }.getOrDefault(false)
+                    if (exists) return perBuild
+                }
+            }
+            return entryAsset
+        }
     /** root 守护进程资产：BakaSU 模式用带 KSU_NO_DAEMON / 包名适配的变体 */
     private val rootHelperName: String
         get() = if (bakasuKernelEnabled) "cve-2026-43499-root-bakasu" else "cve-2026-43499-root"

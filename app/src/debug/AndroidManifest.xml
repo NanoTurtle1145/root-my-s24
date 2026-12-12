@@ -40,5 +40,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 「关于本机」的 M3 Expressive 版本 -->
+        <activity
+            android:name="cn.nanoturtle.rootmys9280.manager.demo.about.AboutMD3EActivity"
+            android:exported="true"
+            android:label="关于本机 (M3E)"
+            android:taskAffinity="cn.nanoturtle.rootmys9280.manager.demo.about">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
