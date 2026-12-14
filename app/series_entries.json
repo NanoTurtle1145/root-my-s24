@@ -85,34 +85,17 @@
       "ZFOLD6"
     ],
     "s24": [
-      "BYH7",
-      "CZA1",
       "DZF2",
       "S9210DZI1",
-      "S921EDZIF",
-      "S9260TW_DZE2",
-      "S9280DZJ3",
-      "S9280EZJ1",
-      "S928BEZIF",
-      "S928BEZJ1",
-      "S928BEZJB"
+      "S928BEZIF"
     ],
     "s25": [],
     "s23": [],
     "s26": [],
     "fold": [
-      "F741NDZE1",
-      "F9560DZH5",
-      "F9560DZJ1",
-      "F956NEZIH",
-      "F966BBZG3",
-      "ZFOLD6"
+      "F741NDZE1"
     ],
-    "w": [
-      "W9025DZG3",
-      "W9025DZH5",
-      "W9025DZJ1"
-    ],
+    "w": [],
     "exp": [
       "BYH7",
       "CZA1",
@@ -194,9 +177,6 @@
       "W9026BZF1",
       "W9026BZG3",
       "ZFOLD6"
-    ],
-    "gamma": [
-      "S9260CZC1"
     ]
   }
 }
