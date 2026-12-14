@@ -1,14 +1,15 @@
-/* 98260 target: S9280ZCS6DZK2 / S9210ZCS6DZK2 (6.1.145-3254743, rebuilt 2026-11-19).
- * Derived from DZJ3 6.1.145 layout; e1q/e3q share the same code (7 rodata diffs only).
- * Built with timer_samtimer.c + RMS_PHYS_SCAN=1 (libtimer 464544 B, sha256 9b388dc0e91e2b68...).
- */
 /*
  * offsets.h -- kernel offsets and per-device constants for the CVE-2026-98260
  * payload.  Everything in this file is specific to ONE kernel build; the
  * payload logic in timer.c is generic.
  *
- * Device: Samsung SM-S9280 (e3q), Snapdragon 8 Gen 3
- * Kernel: 6.1.145-android14-11-3254743-abS9280ZCS6DZK2
+ * Device: Samsung SM-S9210 (e1q), Snapdragon 8 Gen 3
+ * Kernel: 6.1.145-android14-11-3254743-abS9210ZCS6DZK2  (DZK2)
+ *
+ * Re-verified against DZK2 boot.img (kernel sha256 75621230...) with
+ * vmlinux-to-elf + BTF: all struct offsets/sizes and all .data symbols are
+ * byte-identical to DZJ3; only the four .text code addresses moved
+ * (+0xBC for timer/cred/umh, +0x78 for the task site).
  *
  * Derived from the device's vmlinux (symtab + disasm).  To port to another
  * kernel, re-derive each group:
