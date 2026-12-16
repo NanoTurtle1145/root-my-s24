@@ -102,7 +102,7 @@
 | **SM-S9280（港版/国行 EZIF，One UI 9.0）** | S9280ZHU6EZIF | 6.1.162 | 引擎：**posix-cputimers 98260**（实现参考 SamTimer v1.3） | **已实测（2026-11-07）**，KSU 3.2.5 驱动 |
 | **S24 Ultra EZK1（S928B/W/U1/U）** | S928BXXS6EZK1 等 | 6.1.162 | 引擎：**posix-cputimers 98260**（EZK1 专用 target，三处地址 +0x1c） | 已按 S928U1UES6EZK1 boot.img 定标；untested（all/exp） |
 | **W9025 国行 心系天下 W25（DZJ1）** | W9025ZCS4DZJ1 | 6.1.145 | 引擎：**posix-cputimers 98260**（与 DZJ3 同一内核，复用 `targets/W9025ZCS4DZJ1`） | issue #58 手动 staging 实测通过；App 路径待真机确认 |
-| **SM-S721B 欧版 S24 FE（EZJ6）** | S721BXXUFEZJ6 | 6.1.162 | 引擎：**posix-cputimers 98260**（内核布局与 UEEZIF 一致，复用 r12s target） | issue #51 提供 boot.img；untested（all/exp） |
+| **SM-S721B 欧版 S24 FE** | S721BXXUFEZJ6 / S721BXXUEEZIF | 6.1.162 | — | **已暂停（issue #49/#51）**：现有 98260 载荷在 FE 真机上均 panic 重启；App 已硬拦截，待 FE 专用内核定标并真机验证后再恢复 |
 | SM-S921E（国际版 S24，One UI 9.0） | S921EXXU3DZIF | 6.1.162 | 引擎：98260 UAF（与 EZIF 同内核构建 34343818） | 已实测（2026-11-07，issue #33） |
 | SM-S928B（欧版 S24 Ultra，EZJ1） | S928BXXS6EZJ1 | 6.1.162 | 引擎：98260 UAF（同 34343818） | 已实测（2026-11-10，issue #32） |
 | SM-S928B（欧版 S24 Ultra，EZJB / EZJD） | S928BXXU6EZJB / …EZJD | 6.1.162 | 引擎：98260 UAF（同 34343818，userspace 更新） | 已实测（issue #45，kernel 未变；由内核构建号统一覆盖） |
@@ -126,7 +126,6 @@
 | SM-S928B（欧版，One UI 6.1） | S928BXXU4AXK5 | 6.1.75 | `cve-2026-43499-S928BXXU4AXK5` | 本 App 支持的最早 6.1 代际 |
 | W9023N（国行 心系天下 W23） | W9023ZCSAIZF1 | 5.10.236 | `cve-2026-43499-W9023ZCSAIZF1` | cape/SM8450，Android 12，beta |
 | **S24 全系国行 DZJ3（S9280 / S9210）** | S9280ZCS6DZJ3 · S9210ZCS6DZJ3 | 6.1.145 | 引擎：**98260 UAF**（per-target `targets/{S9280,S9210}ZCS6DZJ3`） | 社区定标（#40/PR #44）+ 维护者确认实测；e1q 由 mrlihx 真机验证（同一内核镜像） |
-| **SM-S721B（欧版 S24 FE，r12s）** | S721BXXUEEZIF | 6.1.162 | 引擎：**98260 UAF**（per-target `samtimer/targets/S721BXXUEEZIF`） | 静态定标完成（issue #49）：EZIF 结构体布局完全一致，仅换符号/site；**待真机验证** |
 
 ### 移植载荷（未经本 App 真机实测）
 

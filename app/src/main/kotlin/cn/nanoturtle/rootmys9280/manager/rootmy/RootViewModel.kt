@@ -276,33 +276,36 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         // 目标设备 S9280ZHU6EZIF 真机确认运行同内核，KASLR/tracefs 已验证；
         // root 链路（fops）待本机实测确认，因此暂标记为未测试。
         // 标定来源：Root-My-Galaxy-Payloads src/targets/e3q-S9280ZHU6EZIF（2026-10-25）。
+        // —— S24 FE（SM-S721B）暂停（issue #49 / #51）——
+        // UEEZIF / UFEZJ6 的 98260 载荷均在真机上 panic 重启，不再向用户下发；
+        // 等拿到 FE 专用内核并真机验证通过后再恢复下列条目。
         // SM-S721B（Galaxy S24 FE，r12s / Exynos 2400e）One UI 9.0 / kernel 6.1.162-android14-11：
         // release 串没有 -<build>-ab<suffix> 后缀，与 S24 不是同一份内核；98260 载荷已按该内核
         // 重新定标（app/src/main/cpp/targets/S721BXXUEEZIF/offsets.h），待真机验证（issue #49）。
-        S721BEZIF(
-            "cve-2026-43499",
-            "One UI 9.0",
-            "SM-S721B 欧版 S24 FE",
-            "EZIF",
-            Region.HONGKONG_TAIWAN,
-            "ksud-32525",
-            tested = false,
-            engine = Engine.POSIX_CPUTIMERS_98260,
-        ),
+        // S721BEZIF(
+        // "cve-2026-43499",
+        // "One UI 9.0",
+        // "SM-S721B 欧版 S24 FE",
+        // "EZIF",
+        // Region.HONGKONG_TAIWAN,
+        // "ksud-32525",
+        // tested = false,
+        // engine = Engine.POSIX_CPUTIMERS_98260,
+        // ),
         // S721BXXUFEZJ6（S24 FE 欧版，2026-10-19 构建的内核）：issue #51 提供 boot.img，
         // 从 image 恢复的 kallsyms/BTF 与 S721BXXUEEZIF **完全一致**（115,697 符号、
         // 关键符号地址与 BTF 大小全部相同），可直接复用同一份 r12s 载荷；
         // 之前失败是因为 targets/S721BXXUFEZJ6 不存在、回退到了 e3q 的公共 libtimer。
-        S721BEZJ6(
-            "cve-2026-43499",
-            "One UI 9.0",
-            "SM-S721B 欧版 S24 FE",
-            "EZJ6",
-            Region.HONGKONG_TAIWAN,
-            "ksud-32525",
-            tested = false,
-            engine = Engine.POSIX_CPUTIMERS_98260,
-        ),
+        // S721BEZJ6(
+        // "cve-2026-43499",
+        // "One UI 9.0",
+        // "SM-S721B 欧版 S24 FE",
+        // "EZJ6",
+        // Region.HONGKONG_TAIWAN,
+        // "ksud-32525",
+        // tested = false,
+        // engine = Engine.POSIX_CPUTIMERS_98260,
+        // ),
 
         S9280EZIF(
               "cve-2026-43499-S9280ZHU6EZIF",
@@ -2171,6 +2174,17 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             appendLog("✗ 该 EZK1 构建（$deviceBuildTag）还没有专用 98260 载荷 —— 不会回退到旧载荷")
             throw IllegalStateException(
                 "该 EZK1 构建（$deviceBuildTag）暂无专用 98260 载荷，正在定标。请留意后续版本"
+            )
+        }
+
+        // 1.55 S24 FE 硬拦截（issue #49 / #51）：FE 的 98260 载荷在 UEEZIF / UFEZJ6 上
+        // 均实测 panic 重启；在拿到 FE 专用内核并真机验证前，不让用户再试。
+        if (android.os.Build.MODEL.uppercase().startsWith("SM-S721") ||
+            deviceBuildTag.uppercase().startsWith("S721")
+        ) {
+            appendLog("✗ S24 FE 的 98260 载荷尚未定标成功，已暂停支持 —— 不会再触发重启")
+            throw IllegalStateException(
+                "S24 FE 的 98260 载荷目前会导致重启，已暂停支持；定标成功前请不要再试"
             )
         }
 
