@@ -78,3 +78,10 @@
 ### alpha.3
 
 待实测。
+
+## 2026-12-19 重新定标（标准流程）
+
+- 用 issue #51 的 `S721BXXUFEZJ6` boot.img 重新走流程：`vmlinux-to-elf` 得 115,697 符号；`do_timer_create`/`prepare_creds`/`dup_task_struct` 及 3 处 `kmem_cache_alloc` site、全部静态符号与 UEEZIF 完全一致（同一份 r12s 内核）
+- BTF 逐字段：`k_itimer.it_signal=0x60`、`signal_struct.posix_cputimers=0x120`、cred/task/pipe/workqueue 与 EZIF **相同** → 之前 “OFF_KITIMER_IT_SIGNAL 不一致” 判断不成立，日志里的 `safe_unlink: bad it_signal 0` 是清理旧 V 时的非致命告警
+- 发现真正问题：`RMS_PHYS_SCAN` 扫描写成 2MB 对齐 + 读 `LINEAR_MAP_BASE+p`（wq 变量实际在 `.data` 偏移 `delta=0x22eac58`，且 KASLR slide 是 64KB 对齐），导致 FE/EZK1 在 UMH 阶段失败；改为 64KB 步长、读 `base+delta`，命中后 `g_kphys_base=base`
+- 新载荷：464,544 B，sha256 `07922da89ca6854b0a021143…`；`S721BXXUEEZIF` 与 `S721BXXUFEZJ6` 共用；untested，进 all/exp

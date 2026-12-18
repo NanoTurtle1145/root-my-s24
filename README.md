@@ -102,7 +102,8 @@
 | **SM-S9280（港版/国行 EZIF，One UI 9.0）** | S9280ZHU6EZIF | 6.1.162 | 引擎：**posix-cputimers 98260**（实现参考 SamTimer v1.3） | **已实测（2026-11-07）**，KSU 3.2.5 驱动 |
 | **S24 Ultra EZK1（S928B/W/U1/U）** | S928BXXS6EZK1 等 | 6.1.162 | 引擎：**posix-cputimers 98260**（EZK1 专用 target，三处地址 +0x1c） | 已按 S928U1UES6EZK1 boot.img 定标；untested（all/exp） |
 | **W9025 国行 心系天下 W25（DZJ1）** | W9025ZCS4DZJ1 | 6.1.145 | 引擎：**posix-cputimers 98260**（与 DZJ3 同一内核，复用 `targets/W9025ZCS4DZJ1`） | issue #58 手动 staging 实测通过；App 路径待真机确认 |
-| **SM-S721B 欧版 S24 FE** | S721BXXUFEZJ6 / S721BXXUEEZIF | 6.1.162 | — | **已暂停（issue #49/#51）**：现有 98260 载荷在 FE 真机上均 panic 重启；App 已硬拦截，待 FE 专用内核定标并真机验证后再恢复 |
+| **SM-S721B 欧版 S24 FE（EZJ6）** | S721BXXUFEZJ6 | 6.1.162 | 引擎：**posix-cputimers 98260**（FE 专用 target，2026-12-19 按 FEZJ6 boot.img 重做） | untested（all/exp），修 `RMS_PHYS_SCAN` 后待真机验证（issue #51） |
+| **SM-S721B 欧版 S24 FE（EZIF）** | S721BXXUEEZIF | 6.1.162 | 引擎：**posix-cputimers 98260**（与 EZJ6 同一份 r12s 内核，共用 target） | untested（all/exp），待真机验证（issue #49/#51） |
 | SM-S921E（国际版 S24，One UI 9.0） | S921EXXU3DZIF | 6.1.162 | 引擎：98260 UAF（与 EZIF 同内核构建 34343818） | 已实测（2026-11-07，issue #33） |
 | SM-S928B（欧版 S24 Ultra，EZJ1） | S928BXXS6EZJ1 | 6.1.162 | 引擎：98260 UAF（同 34343818） | 已实测（2026-11-10，issue #32） |
 | SM-S928B（欧版 S24 Ultra，EZJB / EZJD） | S928BXXU6EZJB / …EZJD | 6.1.162 | 引擎：98260 UAF（同 34343818，userspace 更新） | 已实测（issue #45，kernel 未变；由内核构建号统一覆盖） |
