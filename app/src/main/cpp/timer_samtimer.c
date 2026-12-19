@@ -3093,6 +3093,12 @@ static unsigned long long rms_find_kphys(int fd, unsigned char *page,
             g_kphys_base = base;
             logf("[+] phys base scan p=%#llx base=%#llx wq=%#llx pwq=%#llx "
                  "pool=%#llx\n", p, g_kphys_base, wq, pwq, pool);
+            /* The wq->dfl_pwq->pool chain (incl. pwq->wq == wq round-trip)
+             * is unambiguous.  Continuing to scan risks a false candidate
+             * whose "plausible" pointer lands in an unmapped VA hole ->
+             * pipe-read fault -> kernel panic (observed on SM-S921B right
+             * after the hit log line).  Stop at the first verified hit. */
+            break;
         }
     }
     return g_kphys_base;
