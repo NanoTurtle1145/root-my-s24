@@ -213,13 +213,22 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         S9280DZE2("cve-2026-43499-S9280ZCS6DZE2", "One UI 8.5", "S24 全系 · 国行", "DZE2", Region.CHINA, "ksud-selected", tested = false),
         S9280DZF2("cve-2026-43499-S9280ZCS6DZF2", "One UI 8.5", "S24 全系 · 国行", "DZF2", Region.CHINA, "ksud-selected", tested = false),
         S9280DZG1("cve-2026-43499-S9280ZCS6DZG1", "One UI 8.5", "S24 全系 · 国行", "DZG1", Region.CHINA, "ksud-selected", tested = false),
-        // —— 2026-11 重建内核（3254743）：GhostLock 载荷按各自 Image 定标（RMG 流程，0 unresolved）——
-        // DZI1/DZK2 的 98260 定标尚未完成，先用 43499 通道；payload 为 app.release.so（104128）
-        S9260DZI1("cve-2026-43499-S9260ZCS6DZI1", "One UI 8.5", "S24 全系 · 国行 S24+", "DZI1", Region.CHINA, "ksud-selected", tested = false),
+          // S9260ZCS6DZI1（国行 S24+，e2q，6.1.145 / 3254743，2026-09-22 构建）——98260
+          S9260DZI1(
+              "cve-2026-43499",
+              "One UI 8.5",
+              "SM-S9260 国行 S24+",
+              "DZI1",
+              Region.CHINA,
+              "ksud-32525",
+              tested = false,
+              engine = Engine.POSIX_CPUTIMERS_98260,
+              kernelBuildNumber = "3254743",
+          ),
         S9280DZK2(
             "cve-2026-43499",
             "One UI 8.5",
-            "S24 全系 · 国行 DZK2",
+              "SM-S9280 国行 S24 Ultra DZK2",
             "DZK2",
             Region.CHINA,
             "ksud-selected",
@@ -232,7 +241,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         S9210DZK2(
             "cve-2026-43499",
             "One UI 8.5",
-            "S24 全系 · 国行 S24 DZK2",
+              "SM-S9210 国行 S24 DZK2",
             "DZK2",
             Region.CHINA,
             "ksud-selected",
@@ -400,6 +409,41 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             kernelBuildNumber = "34343818",
             samtimerMode = "fake",
         ),
+        // SM-S926B 欧版 S24+（e2s，EZK1 2026-11-10 构建）——issue #72
+        S926BEZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S926B 欧版 S24+",
+            "EZK1",
+            Region.EUROPE,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            samtimerMode = "fake",
+        ),
+        // SM-S926N 韩版 S24+（e2s，EZK1 2026-11-09 构建）
+        S926NEZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S926N 韩版 S24+",
+            "EZK1",
+            Region.KOREA,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            samtimerMode = "fake",
+        ),
+        // SM-S926N 韩版 S24+（e2s，EZJB 2026-10-19 构建）：10 月内核，走 UMH
+        S926NEZJB(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S926N 韩版 S24+",
+            "EZJB",
+            Region.KOREA,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+        ),
         // SM-S921B 欧版 S24（e1s / Exynos 2400，EZK1 2026-11-10 构建）——PR #75，
         // 真机验证 fake 通道可 KSU_LOADED；UMH 路径在该内核上会被静默丢弃。
         // 仅 EUX 定标；其他地区同一构建号可能不同内核，不要混用。
@@ -414,12 +458,6 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             engine = Engine.POSIX_CPUTIMERS_98260,
             samtimerMode = "fake",
         ),
-        // S928B EZK1 的 GhostLock 通道（RMG 定标，0 unresolved）：98260 target 仍失败时
-        // 可用它验证 43499 是否在 EZK1 上空仍可打；untested，仅 all/exp。
-        S928BEZK1GL("cve-2026-43499-S928BXXS6EZK1", "One UI 9.0", "SM-S928B 欧版 S24 Ultra · EZK1(GhostLock)", "EZK1", Region.HONGKONG_TAIWAN, "ksud-32525", tested = false),
-        // S921E DZK1 与 S928B EZK1 内核符号 100% 同集合（仅 6 个 rodata 串偏移差 0xE），
-        // 复用同一份 GhostLock 载荷；untested，all/exp。
-        S921EEZK1("cve-2026-43499-S921EXXS3DZK1", "One UI 9.0", "SM-S921E 全球版 S24 · DZK1(GhostLock)", "DZK1", Region.HONGKONG_TAIWAN, "ksud-32525", tested = false),
 
         S928BEZJ1(
             "cve-2026-43499",
@@ -466,9 +504,19 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         F9560DZJ1("cve-2026-43499", "One UI 8.5", "SM-F9560 国行 Z Fold6", "DZJ1", Region.CHINA, "ksud-32525", tested = true, engine = Engine.POSIX_CPUTIMERS_98260),
         // F956NKSU4EZIH（韩版 Fold6）：6 个独立 install 用 S928B EZIF 载荷成功
         F956NEZIH("cve-2026-43499-S928BXXU6EZIF", "One UI 9.0", "SM-F956N 韩版 Z Fold6", "EZIH", Region.KOREA, "ksud-ezif-32601", tested = true),
-        // F956NKSS4EZK1（韩版 Fold6，2026-11-18 重编内核）：GhostLock 按本机 Image 定标
-        // （RMG 流程，0 unresolved），untested，先放 all/exp
-        F956NEZK1("cve-2026-43499-F956NKSS4EZK1", "One UI 9.0", "SM-F956N 韩版 Z Fold6", "EZK1", Region.KOREA, "ksud-32525", tested = false),
+          // F956NKSS4EZK1（韩版 Fold6，2026-11-05 构建）：98260，常量与 S928B EZK1 相同
+          F956NEZK1(
+              "cve-2026-43499",
+              "One UI 9.0",
+              "SM-F956N 韩版 Z Fold6",
+              "EZK1",
+              Region.KOREA,
+              "ksud-32525",
+              tested = false,
+              engine = Engine.POSIX_CPUTIMERS_98260,
+              kernelBuildNumber = "34343818",
+              samtimerMode = "fake",
+          ),
         // W9025ZCS4DZH5（W25 国行）：3 个独立 install 用 DZF2 载荷成功
         W9025DZH5("cve-2026-43499", "One UI 8.5", "W9025 国行 心系天下 W25", "DZH5", Region.CHINA, "ksud-selected", tested = true),
         // W9025ZCS4DZJ1（W25 国行 DZJ1，One UI 8.5）：issue #58 实测该内核与 S9280ZCS6DZJ3
