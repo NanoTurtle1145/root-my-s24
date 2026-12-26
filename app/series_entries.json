@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/split_assets.py (manual run, flavor-dir asset layout)",
-  "tested_snapshot": "app/tested_payloads.json",
+  "tested_source": "local (RootViewModel.FirmwareVersion.tested)",
   "flavors": {
     "all": [
       "BYH7",
@@ -103,7 +103,8 @@
       "F741NDZE1",
       "F9560DZH5",
       "F9560DZJ1",
-      "F956NEZIH"
+      "F956NEZIH",
+      "ZFOLD6"
     ],
     "w": [
       "W9025DZG3",

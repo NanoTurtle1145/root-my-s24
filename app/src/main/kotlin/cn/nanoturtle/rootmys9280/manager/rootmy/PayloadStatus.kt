@@ -10,16 +10,11 @@ import okhttp3.Request
 import org.json.JSONObject
 
 /**
- * 载荷在线状态（机型选择页的「已测试」标记与 KSU 版本清单）。
+ * 载荷的在线 **KSU 驱动清单 / 远程资产**（`rms24_api/payloads.php`）。
  *
- * 数据来自 `rms24_api/payloads.php` —— 服务端读 `payloads.json`，并合并真实运行
- * 日志（`run_logs`）统计出来的成功/失败次数。这么做的收益很直接：
- *
- * 1. **「已测试」不再是烧死在 APK 里的常量**。某个固件实测通过了，改服务端一个
- *    JSON 就能让所有已装 App 立刻显示「已实测」，不必发版；实测出问题也能立刻摘掉。
- * 2. **KSU 版本清单由服务端下发**。哪台机器有哪个版本的驱动（内核 vermagic 必须
- *    对得上），只有服务端知道；App 只负责列出与选择。
- * 3. 拉取失败**绝不影响主流程**：拿不到就沿用 APK 内置的默认值与默认驱动。
+ * 注意：**载荷的「已实测」状态只写在本地代码里**（`FirmwareVersion.tested`）；
+ * 服务端返回的 `tested` / `note` / 成功率字段一律忽略，App 也不会把测试状态
+ * 上传或回填到服务端。
  *
  * 与公告（[Announcer]）同一条设计红线：服务端只能"建议"。这里下发的一切都只用于
  * 显示与选择，`asset` 必须命中 APK 内真实存在的资产名（[validate] 校验），
@@ -175,13 +170,15 @@ object PayloadStatus {
                     )
                 }
             }
+            // 服务端的 tested / note / ok / fail / lastOk 不再采信：实测状态只认本地
+            // 代码（FirmwareVersion.tested）。
             out[key] = Entry(
                 key = key,
-                tested = if (o.has("tested")) o.optBoolean("tested") else null,
-                note = o.optString("note").trim(),
-                ok = o.optInt("ok", 0),
-                fail = o.optInt("fail", 0),
-                lastOk = o.optString("lastOk").trim(),
+                tested = null,
+                note = "",
+                ok = 0,
+                fail = 0,
+                lastOk = "",
                 ksu = ksu.distinctBy { it.asset },
             )
         }

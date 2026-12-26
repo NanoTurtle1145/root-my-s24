@@ -6,31 +6,25 @@
     s24/s25/...    该系列**已实测**的载荷 + 对应驱动（官方包，小且安全）
     exp            全部**未实测**载荷 + 对应驱动（跨系列，给测试者）
 
-「已实测」按 App 运行时同一套语义在构建时快照：服务端 payloads.json 里
-tested=true 优先，清单里没有则回落 enum 的代码默认值。
-快照文件 app/tested_payloads.json（提交进仓库，`--refresh-tested` 刷新）。
+「已实测」只认本地代码：RootViewModel.FirmwareVersion 条目的 tested 字段
+（enable/disable、改实测状态都随代码提交走，不再读服务端快照）。
 
 用法：
     python3 tools/split_assets.py --check            # 只报告
     python3 tools/split_assets.py                    # 执行分发（幂等）
-    python3 tools/split_assets.py --refresh-tested   # 先从服务端刷新实测快照再分发
 """
 import argparse
 import json
 import os
 import re
 import sys
-import time
-import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_MAIN = os.path.join(ROOT, 'app/src/main/assets')
 ENUM_KT = os.path.join(
     ROOT, 'app/src/main/kotlin/cn/nanoturtle/rootmys9280/manager/rootmy/RootViewModel.kt')
-TESTED_SNAPSHOT = os.path.join(ROOT, 'app/tested_payloads.json')
 ENTRIES_JSON = os.path.join(ROOT, 'app/series_entries.json')
 MANIFEST_JSON = os.path.join(ROOT, 'app/series_assets_manifest.json')
-PAYLOADS_URL = 'https://blog.nanoturtle.cn/rms24_api/payloads.json'
 
 SERIES_FLAVORS = ['s24', 's25', 's23', 's26', 'fold', 'w']
 ALL_FLAVORS = ['all'] + SERIES_FLAVORS + ['exp']
@@ -82,25 +76,10 @@ def scan_entries():
     return out
 
 
-def fetch_tested(entries, refresh):
-    """返回 {条目名: bool}；服务端优先、回落代码默认。"""
-    if refresh or not os.path.isfile(TESTED_SNAPSHOT):
-        print('  从服务端刷新实测快照: %s' % PAYLOADS_URL)
-        raw = urllib.request.urlopen(PAYLOADS_URL, timeout=30).read().decode('utf-8')
-        server = json.loads(raw).get('entries', {})
-        snap = {
-            'fetched_at': time.strftime('%Y-%m-%d %H:%M:%S'),
-            'source': PAYLOADS_URL,
-            'server_entries': {k: bool((v or {}).get('tested')) for k, v in server.items()},
-        }
-        with open(TESTED_SNAPSHOT, 'w', encoding='utf-8') as fh:
-            json.dump(snap, fh, ensure_ascii=False, indent=2)
-            fh.write('\n')
-    snap = json.load(open(TESTED_SNAPSHOT, encoding='utf-8'))
-    server = snap.get('server_entries', {})
-    print('  实测快照: %s（服务端 %d 条）' % (snap.get('fetched_at', '?'), len(server)))
-    return {e['name']: (server[e['name']] if e['name'] in server else e['code_tested'])
-            for e in entries}
+def fetch_tested(entries):
+    """返回 {条目名: bool}：只使用本地代码里的 tested（不读服务端）。"""
+    print('  实测状态: 使用本地代码 FirmwareVersion.tested（不读服务端快照）')
+    return {e['name']: e['code_tested'] for e in entries}
 
 
 def list_assets():
@@ -142,11 +121,10 @@ def build_plan(entries, verified):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true')
-    ap.add_argument('--refresh-tested', action='store_true')
     args = ap.parse_args()
 
     entries = scan_entries()
-    verified = fetch_tested(entries, args.refresh_tested)
+    verified = fetch_tested(entries)
     plan, entries_of = build_plan(entries, verified)
 
     files = list_assets()
@@ -218,7 +196,7 @@ def main():
         except Exception:
             unmanaged = {}
     entries_doc = {'generated_by': 'tools/split_assets.py',
-                   'tested_snapshot': os.path.relpath(TESTED_SNAPSHOT, ROOT),
+                   'tested_source': 'local (RootViewModel.FirmwareVersion.tested)',
                    'flavors': {**{f: sorted(entries_of[f]) for f in ALL_FLAVORS}, **unmanaged}}
     for path, data in ((MANIFEST_JSON, manifest), (ENTRIES_JSON, entries_doc)):
         with open(path, 'w', encoding='utf-8') as fh:

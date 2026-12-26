@@ -162,15 +162,15 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         // 覆盖范围按实测放宽到 DZH3：云端日志里 S9280/S9210 国行 DZH3 用本载荷均成功
         // （#44、#71），原先写 DZE2–DZG1 会让这些用户被误判为「构建不符」
         DZF2("cve-2026-43499", "One UI 8.5", "S24 全系 · 国行", "DZE2–DZH3", Region.CHINA, "ksud-selected"),
-        BYH7("cve-2026-43499-byh7", "One UI 7", "SM-S9210 国行", "BYH7", Region.CHINA, "ksud-selected"),
+        BYH7("cve-2026-43499-byh7", "One UI 7", "SM-S9210 国行", "BYH7", Region.CHINA, "ksud-selected", tested = false),
         // —— 国行 Z Fold6 —— 与 S24 同 GKI 构建号，已验证共用 DZF2 载荷成功
-        ZFOLD6("cve-2026-43499", "One UI 8.5", "SM-F9580 国行 Z Fold6", "Z Fold6（共用 DZF2 载荷）", Region.CHINA, "ksud-selected"),
+        ZFOLD6("cve-2026-43499", "One UI 8.5", "SM-F9580 国行 Z Fold6", "Z Fold6（共用 DZF2 载荷）", Region.CHINA, "ksud-selected", tested = true),
         // —— 国行 S25 系列 —— Android 15 / kernel 6.6.98（与 S24 的 6.1.145 不同内核系列）
         //    CZG1 载荷独立定标（struct page slab_cache 偏移 0x08，KSU 用 android15-6.6）
-        CZG1("cve-2026-43499-czg1", "One UI 8.5", "SM-S9310/S9360/S9380 国行 S25", "CZG1（kernel 6.6）", Region.CHINA, "ksud-android15-6.6"),
+        CZG1("cve-2026-43499-czg1", "One UI 8.5", "SM-S9310/S9360/S9380 国行 S25", "CZG1（kernel 6.6）", Region.CHINA, "ksud-android15-6.6", tested = false),
         // —— 国行 S24 Ultra One UI 8.0（kernel 6.1.128，构建号 2755301）——
         // 与港版 CZA1 同内核版本但不同构建号，代码段符号相同，数据段偏移 +0x10000
-        CZA1_CHC("cve-2026-43499-cza1-chc", "One UI 8.0", "S24 全系 · 国行", "CHC CZA1", Region.CHINA, "ksud-selected"),
+        CZA1_CHC("cve-2026-43499-cza1-chc", "One UI 8.0", "S24 全系 · 国行", "CHC CZA1", Region.CHINA, "ksud-selected", tested = false),
         // 注：原先这里有一条重复的「DZH3 · KSU 3.3.0」条目，与 DZF2 用同一份载荷、只换 ksud。
         // KSU 驱动版本已改为机型页的**独立选项卡**（服务端可远端改推荐版本），
         // 同一个固件再出现两张卡片只会让人分不清，故删除。
@@ -178,10 +178,10 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         CZB2_CHC("cve-2026-43499-czb2", "One UI 8.0", "S24 全系 · 国行", "CHC CZB2", Region.CHINA, "ksud-czb2-32525", tested = false),
         // —— 港版/台版（实测稳定）—— 港台同构建号可共用载荷，台版直接选用港版条目
         // （港版 DZE2 kmalloc_caches=0x176c6f8 与国行 0x176cbb8 不同，不能用 DZF2 载荷）
-        CZA1("cve-2026-43499-cza1", "One UI 8.0", "S24 全系 · 外版（港版/台版）", "CZA1", Region.HONGKONG_TAIWAN, "ksud-selected"),
-        DZE2("cve-2026-43499-dze2", "One UI 8.5", "S24 全系 · 外版（港版/台版）", "DZE2–DZG1", Region.HONGKONG_TAIWAN, "ksud-selected"),
+        CZA1("cve-2026-43499-cza1", "One UI 8.0", "S24 全系 · 外版（港版/台版）", "CZA1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
+        DZE2("cve-2026-43499-dze2", "One UI 8.5", "S24 全系 · 外版（港版/台版）", "DZE2–DZG1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         // 台湾 S24+（SM-S9260, e2q）DZG1：实测使用港版 DZE2 载荷成功（单设备记录，issue #3）
-        S9260TW_DZE2("cve-2026-43499-dze2", "One UI 8.5", "S24 全系 · 外版（台版 S24+）", "DZE2–DZG1", Region.HONGKONG_TAIWAN, "ksud-selected"),
+        S9260TW_DZE2("cve-2026-43499-dze2", "One UI 8.5", "S24 全系 · 外版（台版 S24+）", "DZE2–DZG1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         // 美版 S24+（SM-S926U1, e2q）DZE2：与港版同构建号 33419968，但 .rodata 字符串区
         // 偏移不同（nfnetlink_log 0x16a61b8 vs 港版 0x16a61e6），p0 指纹按美版内核重生成
         // （32 行中 1 个 qword 不同），定标报告 docs/dze2-xaa-target-complete.md。
@@ -541,7 +541,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         F956UDZG3("cve-2026-43499-F956USQS4DZG3", "One UI 8.5", "SM-F956U 美版 Z Fold6", "DZG3", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         F9660BZG3("cve-2026-43499-F9660ZCSBBZG3", "One UI 8.5", "SM-F9660 国行 Z Fold7", "BZG3", Region.CHINA, "ksud-android15-6.6", tested = false),
         F9660BZDP("cve-2026-43499-F9660ZCU9BZDP", "One UI 8.5", "SM-F9660 国行 Z Fold7", "BZDP", Region.CHINA, "ksud-android15-6.6", tested = false),
-        F966BBZG3("cve-2026-43499-F966BXXSBBZG3", "One UI 8.5", "SM-F966B 欧版 Z Fold7", "BZG3", Region.HONGKONG_TAIWAN, "ksud-android15-6.6"),
+        F966BBZG3("cve-2026-43499-F966BXXSBBZG3", "One UI 8.5", "SM-F966B 欧版 Z Fold7", "BZG3", Region.HONGKONG_TAIWAN, "ksud-android15-6.6", tested = false),
         // —— 心系天下 ——
         // W23（SM-W9023N，Fold4 国行 W 系）：cape/SM8450，Android 12，内核 5.10.236。
         // 与 S24 是完全不同的平台与内核世代，独立定标；KSU 用 android12-5.10 线。
@@ -1028,11 +1028,9 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             val prefs = app.getSharedPreferences(PREFS_SETTINGS, android.content.Context.MODE_PRIVATE)
             val name = prefs.getString(PREFS_FIRMWARE, FirmwareVersion.DZF2.name)
             val restored = FirmwareVersion.entries.firstOrNull { it.name == name } ?: FirmwareVersion.DZF2
-            // 服务端缓存里可能已经把这个条目标成「已实测」——构造期只能读本地缓存（不联网）
-            val cachedTested = PayloadStatus.cached(app).entries[restored.name]?.tested
+            // 实测状态只认 APK 内置的 FirmwareVersion.tested（不读服务端）。
             // 未经测试的载荷开关已关且上次选中了 untested 条目：回退到已实测的 DZF2
             if (!prefs.getBoolean(KEY_UNTESTED_PAYLOADS_ENABLED, untestedPayloadsDefault) &&
-                cachedTested != true &&
                 !restored.tested
             ) {
                 prefs.edit().putString(PREFS_FIRMWARE, FirmwareVersion.DZF2.name).apply()
@@ -1068,9 +1066,9 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
 
     // ── 载荷在线状态与 KSU 版本选择 ────────────────────────────────
     //
-    // 「已实测」与「该固件能用哪些 KSU 驱动」都由服务端 payloads.php 下发（见 [PayloadStatus]）：
-    // 实测结论、KSU 版本清单都是运维事实，改服务端 JSON 即刻生效，不必发版。
-    // 拉不到就退回 APK 内置的 tested 与条目默认 ksud —— 在线状态只做增强，不做依赖。
+    // KSU 驱动清单/远程资产仍可从服务端 payloads.php 下发（见 [PayloadStatus]）；
+    // 但**载荷实测状态（tested）只写在本地代码里**（FirmwareVersion.tested），
+    // 不从服务端读取，也不随运行日志上传回填。
 
     private val KEY_KSU_VERSION = "ksu_version"
 
@@ -1137,21 +1135,15 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
 
     fun payloadEntry(v: FirmwareVersion): PayloadStatus.Entry? = payloadStatus.value.entries[v.name]
 
-    /** 「已实测」判定：**服务端结论优先**，其次 APK 内置值。 */
-    fun isTested(v: FirmwareVersion): Boolean = payloadEntry(v)?.tested ?: v.tested
+    /** 「已实测」判定：只认 APK 内置的 [FirmwareVersion.tested]。 */
+    fun isTested(v: FirmwareVersion): Boolean = v.tested
 
     /**
      * 载荷的实测状态（三态）。
      *
-     * 与 [isTested] 的区别在「服务端清单里没有这条记录」时怎么处理：
-     * [isTested] 会回落 App 内置的 `v.tested`，于是**永远显示不出「未知」**。
-     * 而 fork 的人常常自己塞载荷，那些载荷对官方清单就是未知的 ——
-     * 套用官方清单（或内置值）都不合适。
-     *
-     *   * 清单里有记录      → 以服务端为准
-     *   * 非官方构建        → UNKNOWN（自制载荷，不是我们能判断的东西）
-     *   * 官方构建 + 无记录 → 回落内置值（保持原行为；45 个内置条目里
-     *                          大多数本来就不在清单里，一律判未知会伤到正常用户）
+     * 实测状态只来自本地代码（FirmwareVersion.tested）：
+     *   * 内置条目   → TESTED / UNTESTED
+     *   * 非官方构建 → UNKNOWN（fork 自己改的载荷，官方代码里的 tested 不适用）
      */
     enum class PayloadTestState { TESTED, UNTESTED, UNKNOWN }
 
@@ -1164,9 +1156,6 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     private val officialBuild: Boolean by lazy { BuildOrigin.isOfficial(app) }
 
     fun testStateOf(v: FirmwareVersion): PayloadTestState {
-        payloadEntry(v)?.tested?.let {
-            return if (it) PayloadTestState.TESTED else PayloadTestState.UNTESTED
-        }
         return if (officialBuild) {
             if (v.tested) PayloadTestState.TESTED else PayloadTestState.UNTESTED
         } else {

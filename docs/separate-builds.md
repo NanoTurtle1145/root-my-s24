@@ -22,19 +22,11 @@
 
 ## 2. 「已实测」怎么定
 
-按 App 运行时同一套语义（`isTested()`）在**构建时快照**：
+「已实测」只写在本地代码里：`RootViewModel.FirmwareVersion` 各条目的 `tested = true|false`。
+App 运行时与构建分发（`tools/split_assets.py`）都只看这个字段；不再读服务端
+`payloads.json` 的 `tested`，也不再有 `app/tested_payloads.json` 快照。
 
-- 服务端 `payloads.json` 里 `tested = true` 优先；
-- 清单里没有这条 → 回落 `RootViewModel.FirmwareVersion` 的代码默认值。
-
-快照写在 `app/tested_payloads.json`（提交进仓库）。刷新：
-
-```sh
-python3 tools/split_assets.py --refresh-tested   # 从服务端拉最新状态并重新分发
-```
-
-> 目前快照结果：61 条里 **4 条已实测**（`DZF2` / `S9210DZI1` / `S928BEZIF` / `F741NDZE1`），
-> 所以只有 `s24` 与 `fold` 有官方系列包。
+改某条目的实测状态：改 `RootViewModel.kt` 里的 `tested` → 提交 → 重新分发/发版。
 
 ## 3. 资产怎么分
 
