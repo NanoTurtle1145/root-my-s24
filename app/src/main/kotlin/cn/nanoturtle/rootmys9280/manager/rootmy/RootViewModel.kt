@@ -151,6 +151,12 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
          * 与 [kernelBuildNumber] 一起才能唯一确定内核：同一个构建号可能被三星重编
          * （EZIF Sep 19 → EZK1 Nov 9），载荷不能互用。为 null 表示不校验日期。
          */
+        /**
+         * 98260 载荷模式：`umhpipe`（默认，UMH 注入 uhexec）或 `fake`（伪造 full-capability
+         * cred 后由 worker 直接 late-load ksud）。Samsung 新内核（EZK1/DZK2 等）会静默丢弃
+         * UMH 的 exec，必须走 fake。
+         */
+        val samtimerMode: String = "umhpipe",
     ) {
         // —— 国行（实测稳定）——
         // 覆盖范围按实测放宽到 DZH3：云端日志里 S9280/S9210 国行 DZH3 用本载荷均成功
@@ -220,6 +226,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             tested = false,
             engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "3254743",
+              samtimerMode = "fake",
         ),
         // e1q/e3q 的 DZK2 内核仅 7 个 rodata 符号地址差 0x3b，复用 e3q 载荷
         S9210DZK2(
@@ -232,6 +239,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             tested = false,
             engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "3254743",
+              samtimerMode = "fake",
         ),
         S9280HDZG1("cve-2026-43499-S9280ZHS6DZG1", "One UI 8.5", "S24 全系 · 外版", "DZG1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         // S9210 港版 One UI 8.0（Android 16 / kernel 6.1.128 / 构建号 31999054）——issue #20 适配。
@@ -365,6 +373,21 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             tested = false,
             engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "34343818",
+              samtimerMode = "fake",
+        ),
+        // SM-S921B 欧版 S24（e1s / Exynos 2400，EZK1 2026-11-10 构建）——PR #75，
+        // 真机验证 fake 通道可 KSU_LOADED；UMH 路径在该内核上会被静默丢弃。
+        // 仅 EUX 定标；其他地区同一构建号可能不同内核，不要混用。
+        S921BEZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S921B 欧版 S24 (EUX)",
+            "EZK1",
+            Region.EUROPE,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            samtimerMode = "fake",
         ),
         // S928B EZK1 的 GhostLock 通道（RMG 定标，0 unresolved）：98260 target 仍失败时
         // 可用它验证 43499 是否在 EZK1 上空仍可打；untested，仅 all/exp。
@@ -539,6 +562,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         CHINA("国行"),
         HONGKONG_TAIWAN("港版/台版"),
         KOREA("韩版"),
+        EUROPE("欧版"),
     }
 
     /** 机型系列（固件选择页筛选用） */
@@ -1993,7 +2017,10 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         //   3.3.0（32601 多 KMI）→ ksud 会自己重启管理器（上次"自动打开 KSU"就是它）
         //   3.2.5（原版 fork）→ 行为最稳，43499 那条链用的也是 3.2.5 档
         val ksuVer = ksuVersionEffective(firmwareVersion)
+        val payloadMode = firmwareVersion.samtimerMode
         when {
+            payloadMode == "fake" ->
+                appendLog("◆ 98260 fake 通道：伪造 full-capability cred 后由 worker 直接 late-load ksud（该内核会丢弃 UMH exec）")
             ksuVer == "3.3.1" ->
                 appendLog("◆ late-load 驱动 3.3.1 KDP：stock 路径会跑 module stage（配官方 KernelSU v3.3.1 管理器）")
             ksuVer == "3.3.0" ->
@@ -2008,13 +2035,14 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         }
         appendLog("◆ late-load 驱动: $ksuVer ($ksudAsset)")
         svc.setTargetTag(effectiveBuildTag)
+        svc.setPayloadMode(payloadMode)
         svc.setKsudAsset(ksudAsset)
         svc.setDisableModules(disableKsuModules)
         svc.setHideSuCompat(hideSuCompat)
         if (disableKsuModules) appendLog("◆ 已开启「禁用 KSU 模块」：late-load 前会由 root 上下文移走 /data/adb/modules")
         if (hideSuCompat) appendLog("◆ 已开启「隐藏 su 兼容模式」：late-load 后关闭 su_compat（/system/bin/su 消失）")
 
-        appendLog("◆ 启动 exploit（umhpipe，最多等 7 分钟）……")
+        appendLog("◆ 启动 exploit（$payloadMode，最多等 7 分钟）……")
         svc.runExploit(callback)
 
         var live = false
