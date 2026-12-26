@@ -375,6 +375,19 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             kernelBuildNumber = "34343818",
               samtimerMode = "fake",
         ),
+        // SM-S921E 国际版 S24（e1q，DZK1 2026-11-18 构建）——issue #66，常量与 EZK1 完全相同。
+        S921EDZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S921E 国际版 S24",
+            "DZK1",
+            Region.HONGKONG_TAIWAN,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "34343818",
+            samtimerMode = "fake",
+        ),
         // SM-S921B 欧版 S24（e1s / Exynos 2400，EZK1 2026-11-10 构建）——PR #75，
         // 真机验证 fake 通道可 KSU_LOADED；UMH 路径在该内核上会被静默丢弃。
         // 仅 EUX 定标；其他地区同一构建号可能不同内核，不要混用。
