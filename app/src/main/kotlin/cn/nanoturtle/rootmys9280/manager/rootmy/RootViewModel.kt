@@ -375,6 +375,18 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             kernelBuildNumber = "34343818",
               samtimerMode = "fake",
         ),
+        // SM-S9280 港版 S24 Ultra（e3q，AYB3：6.1.75，One UI 6.1）——issue #77，新机型只用 98260。
+        S9280AYB3(
+            "cve-2026-43499",
+            "One UI 6.1",
+            "SM-S9280 港版 S24 Ultra",
+            "AYB3",
+            Region.HONGKONG_TAIWAN,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "29543898",
+        ),
         // SM-S921E 国际版 S24（e1q，DZK1 2026-11-18 构建）——issue #66，常量与 EZK1 完全相同。
         S921EDZK1(
             "cve-2026-43499",
