@@ -517,11 +517,34 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
          * 解析不出构建码时返回 true（宁可放过也不误报）——判据不足就不打扰用户。
          * 范围内的两个端点按字典序比较即可：DZE2 < DZF1 < DZF2 < DZG1。
          */
+        /**
+         * 入口 device 字符串里写明的机型（如 `SM-S921E`、`SM-S928B/W/U1/U`）是否与
+         * 当前设备的 Build.MODEL 匹配。机型是"同一内核构建号被多个机型共用"时区分
+         * 条目（例如 S921Q 的 EZK6 内核同为 34343818，但绝不能拿 S921E 的 S921DZIF
+         * 条目去打，issue #76）。device 里没有 SM- 机型（宽范围条目）时不做限制。
+         */
+        private fun modelMatches(deviceModel: String): Boolean {
+            val dm = deviceModel.uppercase()
+            if (dm.isBlank()) return true
+            val token = Regex("[A-Z0-9/]*SM-[A-Z0-9/]+").find(device.uppercase())?.value ?: return true
+            val parts = token.split('/')
+            val first = parts[0]
+            if (!Regex("SM-[A-Z]\\d{3}[A-Z0-9]").matches(first)) return true
+            val base = first.dropLast(1)
+            val models = mutableSetOf(first)
+            for (p in parts.drop(1)) {
+                models += if (p.length <= 2) base + p else "SM-" + p
+            }
+            return dm in models
+        }
+
         fun coversBuild(
               deviceBuildTag: String,
               deviceKernelRelease: String = "",
               deviceKernelBuildDate: String? = null,
+              deviceModel: String = "",
           ): Boolean {
+              if (!modelMatches(deviceModel)) return false
               // 已知会坏的内核构建（同一构建号被重编后 98260 已修/行为变化），
               // 不能再给 98260 载荷：EZK1（2026-11-09 构建）实测 4 秒后重启。
               // 注意不能要求日期完全相等：EZIF 是 09-19、EZJ1/EZJB 是 10-21，
@@ -973,7 +996,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     fun detectRecommendedTarget(): FirmwareVersion? {
         val kernel = System.getProperty("os.version").orEmpty()
         val candidates = availableFirmwareVersions.filter { v ->
-            v.coversBuild(effectiveBuildTag, kernel, deviceKernelBuildDate) && (v.tested || untestedPayloadsEnabled.value)
+            v.coversBuild(effectiveBuildTag, kernel, deviceKernelBuildDate, android.os.Build.MODEL) && (v.tested || untestedPayloadsEnabled.value)
         }
         if (candidates.isEmpty()) return null
         return candidates.sortedWith(
@@ -1377,7 +1400,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     private fun startInternal(force: Boolean) {
         if (_state.value.busy) return
         // 载荷按内核构建定标：构建不符时先提醒，避免拿另一个构建的载荷空跑几十轮
-        if (!force && !firmwareVersion.coversBuild(deviceBuildTag, System.getProperty("os.version").orEmpty(), deviceKernelBuildDate)) {
+        if (!force && !firmwareVersion.coversBuild(deviceBuildTag, System.getProperty("os.version").orEmpty(), deviceKernelBuildDate, android.os.Build.MODEL)) {
             _buildMismatch.value =
                 app.getString(
                     R.string.rootflow_build_mismatch_body,
