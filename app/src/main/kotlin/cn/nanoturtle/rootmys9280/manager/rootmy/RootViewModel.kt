@@ -389,13 +389,27 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         // 的 std 版：umhpipe 走 /system/bin/sh + umh_action.sh（uhexec 直跑会被 KDP 丢弃），
         // 不写 kdp_enable（linear alias 写在该内核 panic）。
         // 2026-12-28 真机验证：S9280ZCU6EZK5 + 3.2.5 驱动，su -c id = uid=0 context=u:r:ksu:s0。
-        // 2026-12-29 真机验证 EZL2（S9280ZCS6EZL2，3610365 的 12-21 重建，vmlinux 对比同一套常量/结构）：
-        // 同 target 载荷（按构建号选 targets/S9280ZCS6EZL2/libtimer），umhpipe + 3.2.5 成功。
         S9280EZK5(
             "cve-2026-43499",
             "One UI 9.0",
             "SM-S9280 国行 S24 Ultra",
-            "EZK5 / EZL2",
+            "EZK5",
+            Region.CHINA,
+            "ksud-32525",
+            tested = true,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "3610365",
+            samtimerMode = "umhpipe",
+        ),
+        // SM-S9280 国行 S24 Ultra One UI 9.0 EZL2（S9280ZCS6EZL2，3610365 的 12-21 重建）——issue #80 后续。
+        // 与 S9280EZK5 同一套定标常量、同一份载荷（target libtimer 字节相同），只是内核被重编（helper +0xF8/+0x100）。
+        // 单独成条目是为了 UI 精确显示与选择：两条目 kernelBuildNumber 相同，检测时按构建码（EZL2/EZK5）优先。
+        // 2026-12-29 真机验证：umhpipe + 3.2.5 驱动成功，su -c id = uid=0 context=u:r:ksu:s0。
+        S9280EZL2(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S9280 国行 S24 Ultra",
+            "EZL2",
             Region.CHINA,
             "ksud-32525",
             tested = true,
@@ -651,6 +665,14 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
                 else -> dev in minOf(codes.first(), codes.last())..maxOf(codes.first(), codes.last())
             }
         }
+
+        /**
+         * 设备构建码（构建串末 4 位，如 `EZL2`）是否在本条目声明的构建码里
+         * （从 range/assetName 抽出）。同一 [kernelBuildNumber] 可以是多个独立条目
+         * （EZK5 与 EZL2 同为 3610365），自动检测用它做精确优先，免得重编内核都显示成旧条目。
+         */
+        fun matchesBuildCode(deviceBuildTag: String): Boolean =
+            deviceBuildTag.takeLast(4).uppercase() in coveredBuildCodes
 
         /** 供不匹配提示展示：这个条目实际覆盖的构建描述。 */
         val coveredLabel: String
@@ -1079,6 +1101,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         return candidates.sortedWith(
             compareByDescending<FirmwareVersion> { it.engine == Engine.POSIX_CPUTIMERS_98260 }
                 .thenByDescending { it.tested }
+                .thenByDescending { it.matchesBuildCode(effectiveBuildTag) }
                 .thenByDescending { it.name == firmwareVersion.name }
         ).first()
     }
