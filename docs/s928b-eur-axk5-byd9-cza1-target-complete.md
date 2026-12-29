@@ -99,8 +99,7 @@ ANDROID_NDK_HOME=/home/nt/项目/samsung_root_research/06_工具链/android-ndk-
 - [x] 正式 target 构建（均 104,128 B，重编译可复现）
 - [x] BTF 结构体核对（48 项）
 - [x] App 条目 + 载荷资产接入，`compileDebugKotlin` 通过
-- [ ] **真机验证**（建议采集 `getprop ro.build.fingerprint`、
-  `cat /sys/kernel/tracing/events/sched/sched_blocked_reason/id`，按 `ADAPTATION_GUIDE_FULL.md` §8 流程）
+- [x] **真机验证（CZA1，2026-12-29，见 §9）；AXK5/BYD9 仍待验证**
 - [ ] KernelSU 专属驱动（如需，按 EZIF 的 `adapt-ksu.sh` 路线）
 
 ## 7. 备注
@@ -147,3 +146,35 @@ ANDROID_NDK_HOME=/home/nt/项目/samsung_root_research/06_工具链/android-ndk-
 > 从别的模板生成新 target 时，必须单独核对 `APP_S928_STABLE_RACE` 条件块里的
 > `MM_STRUCT_SZ` / `SLIDE_WAITER_CORE` / `P0_KERNEL_PHYS_LOAD` 是否与**同机型已验证**的
 > target 一致（本机看：EZIF 是最贴近的参照）。
+
+## 9. CZA1 真机验证与 KernelSU 3.3.2 修复（2026-12-29）
+
+**目标机**：SM-S928B，`S928BXXS4CZA1`，One UI 8.0，
+内核 `6.1.128-android14-11-31999054-abS928BXXS4CZA1`（e3q）。
+
+**问题**：原内置 `ksud-selected` 是 KernelSU 3.2.5，缺少可用的 `selinux_hide`
+（开启时报 errno 95）。改用 KernelSU 3.3.2 后，Samsung KDP/RKP 目标走 kprobe
+fallback；但 `sel_hide_register_probe()` 在重新注册探针前没有清 `kp->flags`，
+Linux 6.1 的 `unregister_kprobe()` 会保留 `KPROBE_FLAG_DISABLED`，导致一次
+off→on 切换后五个 selinux 探针全部处于 disabled。
+
+**修复**：
+- `Root-My-Galaxy-Payloads` 3.3.2 Samsung 补丁：`sel_hide_register_probe()`
+  注册前显式 `kp->flags = 0;`。
+- GhostLock root helper：`late-load` 不再传 `--ephemeral`（3.3.2 已移除该参数），
+  走正常 late-load / module stage。
+- App 内置资产更新：`cve-2026-43499-root` 为新 helper；
+  `ksud-selected` 为重建的 3.3.2 通用 4-KMI `ksud`（内嵌固定后的
+  no-patch-text `kernelsu.ko`）；`S928BCZA1` 标记为 `tested = true`。
+
+**产物**：
+| 文件 | 大小 | sha256 |
+|---|---|---|
+| `cve-2026-43499-root` | 27,080 B | `cec4ea8442e948a8c0d17cc8eaa59b07780de20a8101618b621bef03aae59b72` |
+| `ksud-selected`（3.3.2 KDP） | 5,514,832 B | `b41641f19a15fce161a21d670ee0556268dc2ac14419ca0d598aca0d2bf33a21` |
+| 内嵌 `android14-6.1_kernelsu.ko`（stripped） | 414,944 B | `50d54af64d909f9a9e5d9b7ea926ecf5cd8845f8b9be095e2f28c19ef418d92d` |
+
+**真机结果**：2026-12-29 用内置上述资产的修改版 APK 完成一次完整
+GhostLock + 3.3.2 late-load 流程，用户确认成功。锁定 bootloader、临时 root、
+KNOX 保持原状，未刷 boot 镜像。加载后探针列表与 toggle 的二次抓取因设备
+断开未在本次记录（修复点本身来自 6.1 kprobe 状态机行为与旧模块实测）。

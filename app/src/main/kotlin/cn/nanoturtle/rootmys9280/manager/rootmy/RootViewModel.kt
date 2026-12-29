@@ -528,7 +528,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         // **非同一机型**（欧版 S928B vs 港版 S9280），.rodata 差 8 字节（nfnetlink_log 0x0160b70d vs
         // 港版 0x0160b705），故独立定标、不可与港版 CZA1 载荷互换。
         // 驱动沿用通用 6.1 系列（ksud-selected，运行时按内核 vermagic 替换），未构建专属驱动。
-        S928BCZA1("cve-2026-43499-S928BXXS4CZA1", "One UI 8.0", "SM-S928B 欧版 S24 Ultra", "CZA1（欧版）", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
+        S928BCZA1("cve-2026-43499-S928BXXS4CZA1", "One UI 8.0", "SM-S928B 欧版 S24 Ultra", "CZA1（欧版）", Region.HONGKONG_TAIWAN, "ksud-selected", tested = true),
         // SM-S928B（EUR）One UI 7.0 / kernel 6.1.99（构建号 30958380）：同上，独立定标。
         S928BBYD9("cve-2026-43499-S928BXXU4BYD9", "One UI 7.0", "SM-S928B 欧版 S24 Ultra", "BYD9（欧版）", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         // SM-S928B（EUR）One UI 6.1 / kernel 6.1.75（构建号 29543898）：同上，独立定标。
@@ -1296,6 +1296,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
      * 写成 "KSU 3.2.5" 会渲染成 "KSU: KSU 3.2.5"（真机 dump 里踩到过）。
      */
     private fun defaultKsuLabel(asset: String): String = when {
+        asset == "ksud-selected" -> "3.3.2 KDP"
         asset.contains("331") -> "3.3.1"
         asset.endsWith("-32601") -> "3.3.0"
         isKsu325(asset) -> "3.2.5"
@@ -1305,10 +1306,11 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * 内置资产名 → 版本号（决定它是否出现在版本选择行里）。
      *
-     * 只对**核对过二进制版本常量**的资产给号：ksud-selected 与 ksud-czb2-32525 内嵌
-     * `32525 + 3.2.5`，ksud-dzh3-32601 内嵌 `32601 + 3.3.0`。其余留空，不进选择行。
+     * 只对**核对过二进制版本常量**的资产给号：ksud-selected 已换成 3.3.2 KDP 通用驱动，
+     * ksud-czb2-32525 内嵌 `32525 + 3.2.5`，ksud-dzh3-32601 内嵌 `32601 + 3.3.0`。其余留空，不进选择行。
      */
     private fun defaultKsuVersion(asset: String): String = when {
+        asset == "ksud-selected" -> "3.3.2 KDP"
         asset.contains("331") -> "3.3.1"
         asset.endsWith("-32601") -> "3.3.0"
         isKsu325(asset) -> "3.2.5"
@@ -1320,7 +1322,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
      *
      * 判断依据是**二进制里的版本常量**（`build.rs` 会把 versionCode/versionName 编进去），
      * 不是文件名：
-     *   ksud-selected        → 32525 + 3.2.5
+     *   ksud-selected        → 3.3.2 KDP（不再属于 3.2.5）
      *   ksud-czb2-32525      → 32525 + 3.2.5
      *   ksud-android13-5.15  → 32525 + 3.2.5
      *   ksud-android15-6.6   → 30001 + 3.2.5（版本号来自深度 1 的浅克隆，名称是对的）
@@ -1328,7 +1330,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun isKsu325(asset: String): Boolean = when {
         asset.endsWith("-32601") -> false
-        asset == "ksud-selected" -> true
+        asset == "ksud-selected" -> false
         asset.contains("czb2-32525") -> true
         asset.contains("android13-5.15") -> true
         asset.contains("android15-6.6") -> true
@@ -2586,7 +2588,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         }
         appendLog("✔ " + app.getString(R.string.log_ksud_staged))
         // 以 su 客户端模式连接 root 守护进程，守护进程 fork root 子进程执行:
-        //   ksud late-load --ephemeral --package-name me.weishu.kernelsu
+        //   ksud late-load --package-name me.weishu.kernelsu
         val ksu = shellExecutor.shell("$tmpRootHelper --late-load 2>&1")
         // raw 开关打开时保留完整输出：`loaded successfully` / `already loaded, skip` 这句
         // 分叉点通常落在输出中间，takeLast(300) 会把它裁掉，服务端根本看不到。
