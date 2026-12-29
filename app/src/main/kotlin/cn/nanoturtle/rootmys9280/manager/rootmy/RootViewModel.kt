@@ -384,6 +384,23 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             kernelBuildNumber = "34343818",
               samtimerMode = "fake",
         ),
+        // SM-S9280 国行 S24 Ultra One UI 9.0（S9280ZCU6EZK5，内核 6.1.162-3610365，2026-11-30 构建）——issue #80。
+        // 定标与 EZK1 相同（三处调用点 +0x1c，数据符号/BTF 不变）；载荷用 mrlihx EZK5（S9210ZCU6EZK5 真机验证）
+        // 的 std 版：umhpipe 走 /system/bin/sh + umh_action.sh（uhexec 直跑会被 KDP 丢弃），
+        // 不写 kdp_enable（linear alias 写在该内核 panic）。
+        // 2026-12-28 真机验证：S9280ZCU6EZK5 + 3.2.5 驱动，su -c id = uid=0 context=u:r:ksu:s0。
+        S9280EZK5(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S9280 国行 S24 Ultra",
+            "EZK5",
+            Region.CHINA,
+            "ksud-32525",
+            tested = true,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "3610365",
+            samtimerMode = "umhpipe",
+        ),
         // SM-S9280 港版 S24 Ultra（e3q，AYB3：6.1.75，One UI 6.1）——issue #77，新机型只用 98260。
         S9280AYB3(
             "cve-2026-43499",
