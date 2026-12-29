@@ -2187,6 +2187,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             guardPrefs.edit().putBoolean("last_ok", true).apply()
             appendLog("◆ 先别清后台/别关 App：parked 进程还在 UserService 里拿着页")
             appendLog("◆ 若随后出现软重启（黑屏/锁屏闪一下后回到桌面）：属正常，内核 uptime 不重置、KSU 模块仍在，root 有效")
+            appendLog("◆ Zygisk / LSPosed 等模块：到日志页底部点「软重启（加载模块）」重跑 module stage + 重启 zygote（3.2.5 也支持，不真重启）")
             _state.value = _state.value.copy(rooted = true)
             runCatching { refreshKsuStatus() }
         } else if (samtimerParked.get()) {
