@@ -12,8 +12,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -36,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -98,6 +102,7 @@ enum class StatusTone {
  * state with no status page behind it). The appearance and language buttons appear only when their
  * callbacks are supplied.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatusHeader(
     brand: String,
@@ -188,15 +193,22 @@ fun StatusHeader(
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                        FlowRow(
+                            modifier = Modifier.weight(1f).padding(end = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            itemVerticalAlignment = Alignment.Bottom,
+                        ) {
                             val brandModifier =
                                 if (onBrandTap == null) Modifier
                                 else
-                                    Modifier.clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = onBrandTap,
-                                    )
+                                    Modifier
+                                        .clip(MaterialTheme.shapes.extraSmall)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = ripple(color = onContainer),
+                                            onClick = onBrandTap,
+                                        )
                             Text(
                                 text = brand,
                                 style = MaterialTheme.typography.headlineSmall,
@@ -204,16 +216,17 @@ fun StatusHeader(
                                 color = onContainer.copy(alpha = 0.8f),
                                 modifier = brandModifier,
                             )
-                            Spacer(Modifier.width(10.dp))
                             // 状态文字也做成可点：与左侧徽章同一个回调（用户直觉上会去点「已激活」这几个字）。
                             val statusTextModifier =
                                 if (onOpenStatus == null) Modifier
                                 else
-                                    Modifier.clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = onOpenStatus,
-                                    )
+                                    Modifier
+                                        .clip(MaterialTheme.shapes.extraSmall)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = ripple(color = onContainer),
+                                            onClick = onOpenStatus,
+                                        )
                             Text(
                                 text = statusWord,
                                 style = MaterialTheme.typography.headlineSmall,

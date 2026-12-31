@@ -363,7 +363,12 @@ private fun FanItem(
 ) {
     val colors = MaterialTheme.colorScheme
     val label = stringResource(destination.labelRes)
-    val lift by animateFloatAsState(if (highlighted) 1.18f else 1f, label = "panelLift")
+    val lift by
+        animateFloatAsState(
+            targetValue = if (highlighted) 1.18f else 1f,
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            label = "panelLift",
+        )
 
     Column(
         modifier = modifier.width(FAN_ITEM_WIDTH),

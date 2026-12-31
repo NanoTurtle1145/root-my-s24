@@ -1,30 +1,35 @@
 package cn.nanoturtle.rootmys9280.manager.ui.screens.logs
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,27 +39,41 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.nanoturtle.rootmys9280.manager.R
 import cn.nanoturtle.rootmys9280.manager.di.ServiceLocator
 import cn.nanoturtle.rootmys9280.manager.rootmy.RootViewModel
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import ui.feice.mochi.basic.MochiActivityIndicator
+import ui.feice.mochi.basic.MochiButton
+import ui.feice.mochi.basic.MochiButtonStyle
+import ui.feice.mochi.basic.MochiDialog
+import ui.feice.mochi.basic.MochiDialogAction
+import ui.feice.mochi.basic.MochiDialogActionRole
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.icons.MochiLucideIcon
+import ui.feice.mochi.list.MochiListCard
+import ui.feice.mochi.navigation.MochiTabReselectHandler
+import ui.feice.mochi.navigation.MochiTabScaffoldDefaults
+import ui.feice.mochi.shape.MochiRoundedRectangle
+import ui.feice.mochi.theme.MochiDefaults
+import ui.feice.mochi.theme.MochiTheme
 
 /**
- * 运行日志 tab：完整展示免解锁 Root 流程输出（详细/粗略切换、导出、清空）。
+ * 运行日志 tab（MochiUI 版）：
+ * 顶部标题、状态行与 6 个操作按钮常驻固定（不会随自动滚底被卷走），
+ * 下方日志区域采用紧凑分组终端行距。
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LogsScreen(
     vm: RootViewModel = ServiceLocator.rootViewModel,
@@ -68,124 +87,236 @@ fun LogsScreen(
     var showSoftReboot by remember { mutableStateOf(false) }
 
     val shown = if (brief) state.logLines.filter { it.summary } else state.logLines
+    val canSoftReboot =
+        state.rooted && vm.ksuVersionEffective(vm.firmwareVersion).startsWith("3.3")
+
+    MochiTabReselectHandler {
+        if (shown.isNotEmpty()) listState.animateScrollToItem(0)
+    }
+
     LaunchedEffect(shown.size, brief) {
         if (shown.isNotEmpty()) listState.scrollToItem(shown.lastIndex)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-    ) {
-        cn.nanoturtle.rootmys9280.manager.ui.components.BannerHeader(
-            title = stringResource(R.string.logs_title),
-            subtitle = stringResource(R.string.logs_subtitle),
-            modifier = Modifier.padding(top = 24.dp),
-        )
-        // 六个操作在窄屏放不进一行：FlowRow 自动换行，避免末尾的 Clear 被挤出屏幕、文字竖排裁切。
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            TextButton(onClick = { brief = !brief }) {
-                Text(if (brief) stringResource(R.string.logs_detail) else stringResource(R.string.logs_brief))
-            }
-            TextButton(
-                onClick = {
-                    scope.launch {
-                        val result = vm.dumpLog()
-                        android.widget.Toast.makeText(context, result, android.widget.Toast.LENGTH_LONG).show()
-                    }
-                },
-            ) { Text(stringResource(R.string.logs_export)) }
-            TextButton(
-                onClick = {
-                    scope.launch {
-                        val result = vm.uploadLog(RootViewModel.SOURCE_MANUAL)
-                        android.widget.Toast.makeText(context, result, android.widget.Toast.LENGTH_LONG)
-                            .show()
-                    }
-                },
-            ) { Text(stringResource(R.string.logs_upload)) }
-            TextButton(
-                onClick = {
-                    val code = lastLogCode
-                    if (code == null) {
-                        android.widget.Toast.makeText(context, context.getString(R.string.logs_code_none), android.widget.Toast.LENGTH_SHORT).show()
-                    } else {
-                        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                        cm.setPrimaryClip(android.content.ClipData.newPlainText("run-log-code", code))
-                        android.widget.Toast.makeText(context, context.getString(R.string.logs_code_copied, code), android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                },
-            ) { Text(stringResource(R.string.logs_copy_code)) }
-            TextButton(
-                onClick = {
-                    context.startActivity(
-                        android.content.Intent(context, RunLogHistoryActivity::class.java),
-                    )
-                },
-            ) { Text(stringResource(R.string.logs_history_button)) }
-            TextButton(onClick = { vm.clearLog() }) { Text(stringResource(R.string.logs_clear)) }
-        }
-
-        Box(modifier = Modifier.fillMaxSize()) {
-        if (shown.isEmpty()) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    if (brief) {
-                        stringResource(R.string.logs_empty_brief)
-                    } else {
-                        stringResource(R.string.logs_empty)
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    fun copyCode() {
+        val code = lastLogCode
+        if (code == null) {
+            Toast.makeText(
+                    context,
+                    context.getString(R.string.logs_code_none),
+                    Toast.LENGTH_SHORT,
                 )
-            }
+                .show()
         } else {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
+            val cm =
+                context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("run-log-code", code))
+            Toast.makeText(
+                    context,
+                    context.getString(R.string.logs_code_copied, code),
+                    Toast.LENGTH_SHORT,
+                )
+                .show()
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(MochiDefaults.groupedBackground())) {
+        Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+            // 固定顶栏：标题 + 副标题 + 运行状态 / 行数 / 日志编号
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                itemsIndexed(shown) { index, line ->
-                    // 大小圆角分组：首行上大圆角、末行下大圆角、中间收小
-                    val isLast = index == shown.lastIndex
-                    val container =
-                        if (line.summary) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                        else MaterialTheme.colorScheme.surfaceContainer
-                    Surface(
-                        color = container,
-                        shape =
-                            RoundedCornerShape(
-                                topStart = if (index == 0) 20.dp else 4.dp,
-                                topEnd = if (index == 0) 20.dp else 4.dp,
-                                bottomStart = if (isLast) 20.dp else 4.dp,
-                                bottomEnd = if (isLast) 20.dp else 4.dp,
-                            ),
-                        modifier = Modifier.fillMaxWidth().animateItem(),
+                Text(
+                    text = stringResource(R.string.logs_title),
+                    style = MochiTheme.textStyles.largeTitle,
+                    color = MochiTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.logs_subtitle),
+                    style = MochiTheme.textStyles.footnote,
+                    color = MochiTheme.colorScheme.onSurfaceVariant,
+                )
+                if (shown.isNotEmpty() || state.busy || lastLogCode != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = line.text,
-                            fontSize = 13.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = if (line.summary) FontWeight.Bold else FontWeight.Normal,
-                            color = if (line.summary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                        if (state.busy) {
+                            MochiActivityIndicator(size = 14.dp)
+                        }
+                        if (shown.isNotEmpty()) {
+                            Text(
+                                text = stringResource(R.string.logs_line_count, shown.size),
+                                style =
+                                    MochiTheme.textStyles.footnote.copy(
+                                        fontFamily = FontFamily.Monospace,
+                                    ),
+                                color = MochiTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        val code = lastLogCode
+                        if (code != null) {
+                            Text(
+                                text = stringResource(R.string.logs_code_badge, code),
+                                style =
+                                    MochiTheme.textStyles.footnote.copy(
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Medium,
+                                    ),
+                                color = MochiTheme.colorScheme.primary,
+                                modifier =
+                                    Modifier.clip(MochiRoundedRectangle(6.dp))
+                                        .background(
+                                            MochiTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                                        )
+                                        .clickable { copyCode() }
+                                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 固定 6 键操作栏
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                CompactActionButton(
+                    icon = if (brief) "scroll-text" else "eye",
+                    text =
+                        if (brief) stringResource(R.string.logs_detail)
+                        else stringResource(R.string.logs_brief),
+                    onClick = { brief = !brief },
+                )
+                CompactActionButton(
+                    icon = "download",
+                    text = stringResource(R.string.logs_export),
+                    onClick = {
+                        scope.launch {
+                            val result = vm.dumpLog()
+                            Toast.makeText(context, result, Toast.LENGTH_LONG).show()
+                        }
+                    },
+                )
+                CompactActionButton(
+                    icon = "cloud-upload",
+                    text = stringResource(R.string.logs_upload),
+                    onClick = {
+                        scope.launch {
+                            val result = vm.uploadLog(RootViewModel.SOURCE_MANUAL)
+                            Toast.makeText(context, result, Toast.LENGTH_LONG).show()
+                        }
+                    },
+                )
+                CompactActionButton(
+                    icon = "copy",
+                    text = stringResource(R.string.logs_copy_code),
+                    onClick = { copyCode() },
+                )
+                CompactActionButton(
+                    icon = "clock",
+                    text = stringResource(R.string.logs_history_button),
+                    onClick = {
+                        context.startActivity(
+                            Intent(context, RunLogHistoryActivity::class.java),
                         )
+                    },
+                )
+                CompactActionButton(
+                    icon = "trash",
+                    text = stringResource(R.string.logs_clear),
+                    onClick = { vm.clearLog() },
+                )
+            }
+
+            // 紧凑终端日志列表
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp),
+            ) {
+                if (shown.isEmpty()) {
+                    MochiListCard(showDividers = false, modifier = Modifier.fillMaxWidth()) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 16.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text =
+                                    if (brief) stringResource(R.string.logs_empty_brief)
+                                    else stringResource(R.string.logs_empty),
+                                style = MochiTheme.textStyles.subhead,
+                                color = MochiTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        contentPadding =
+                            PaddingValues(
+                                top = 2.dp,
+                                bottom =
+                                    MochiTabScaffoldDefaults.contentBottomPadding() +
+                                        if (canSoftReboot) 64.dp else 0.dp,
+                            ),
+                    ) {
+                        itemsIndexed(
+                            shown,
+                            key = { index, line -> "$index-${line.text.hashCode()}" },
+                        ) { index, line ->
+                            val isFirst = index == 0
+                            val isLast = index == shown.lastIndex
+                            val shape =
+                                RoundedCornerShape(
+                                    topStart = if (isFirst) 18.dp else 2.dp,
+                                    topEnd = if (isFirst) 18.dp else 2.dp,
+                                    bottomStart = if (isLast) 18.dp else 2.dp,
+                                    bottomEnd = if (isLast) 18.dp else 2.dp,
+                                )
+                            val bg =
+                                if (line.summary) {
+                                    MochiTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+                                } else {
+                                    MochiDefaults.groupedContainer()
+                                }
+                            Box(
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .clip(shape)
+                                        .background(bg)
+                                        .animateItem(),
+                            ) {
+                                Text(
+                                    text = line.text,
+                                    style =
+                                        MochiTheme.textStyles.footnote.copy(
+                                            fontSize = 12.sp,
+                                            lineHeight = 15.5.sp,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight =
+                                                if (line.summary) FontWeight.Bold
+                                                else FontWeight.Normal,
+                                        ),
+                                    color =
+                                        if (line.summary) MochiTheme.colorScheme.primary
+                                        else MochiTheme.colorScheme.onSurfaceVariant,
+                                    modifier =
+                                        Modifier.fillMaxWidth()
+                                            .padding(horizontal = 10.dp, vertical = 3.dp),
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
 
-        val canSoftReboot = state.rooted &&
-            vm.ksuVersionEffective(vm.firmwareVersion).startsWith("3.3")
-        androidx.compose.animation.AnimatedVisibility(
+        AnimatedVisibility(
             visible = canSoftReboot,
             enter =
                 slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()) { it } +
@@ -195,46 +326,64 @@ fun LogsScreen(
                     fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
             modifier =
                 Modifier.align(Alignment.BottomCenter)
-                    // 再兜一层：脚手架在浮动导航模式下不消费底部 inset（外层 NavDisplay 已补，
-                    // 正常会消费成 0）；写成局部规则后，这个按钮不再依赖外壳的实现。
-                    .navigationBarsPadding()
-                    .padding(bottom = 16.dp),
+                    .padding(bottom = MochiTabScaffoldDefaults.contentBottomPadding() + 4.dp),
         ) {
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                shadowElevation = 6.dp,
-                modifier = Modifier.clickable { showSoftReboot = true },
+            MochiButton(
+                onClick = { showSoftReboot = true },
+                style = MochiButtonStyle.ProminentGlass,
+                minHeight = 44.dp,
             ) {
-                Text(
-                    text = stringResource(R.string.logs_soft_reboot),
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                )
+                MochiLucideIcon("power", size = 16.dp, tint = MochiTheme.colorScheme.onPrimary)
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.logs_soft_reboot))
             }
         }
-        }
-        if (showSoftReboot) {
-            AlertDialog(
-                modifier = Modifier.widthIn(max = 320.dp),
-                onDismissRequest = { showSoftReboot = false },
-                title = { Text(stringResource(R.string.logs_soft_reboot_title)) },
-                text = { Text(stringResource(R.string.logs_soft_reboot_body)) },
-                confirmButton = {
-                    TextButton(
+
+        MochiDialog(
+            visible = showSoftReboot,
+            onDismissRequest = { showSoftReboot = false },
+            title = stringResource(R.string.logs_soft_reboot_title),
+            message = stringResource(R.string.logs_soft_reboot_body),
+            icon = {
+                MochiLucideIcon("power", size = 28.dp, tint = MochiTheme.colorScheme.error)
+            },
+            actions =
+                persistentListOf(
+                    MochiDialogAction(
+                        label = stringResource(R.string.logs_soft_reboot_cancel),
+                        role = MochiDialogActionRole.Cancel,
+                        onClick = { showSoftReboot = false },
+                    ),
+                    MochiDialogAction(
+                        label = stringResource(R.string.logs_soft_reboot_confirm),
+                        role = MochiDialogActionRole.Destructive,
                         onClick = {
                             showSoftReboot = false
                             scope.launch { vm.softRebootForModules() }
                         },
-                    ) { Text(stringResource(R.string.logs_soft_reboot_confirm)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showSoftReboot = false }) {
-                        Text(stringResource(R.string.logs_soft_reboot_cancel))
-                    }
-                },
-            )
-        }
+                    ),
+                ),
+        )
     }
+}
 
+@Composable
+private fun CompactActionButton(icon: String, text: String, onClick: () -> Unit) {
+    MochiButton(
+        onClick = onClick,
+        style = MochiButtonStyle.Tonal,
+        minHeight = 32.dp,
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        MochiLucideIcon(
+            name = icon,
+            size = 14.dp,
+            tint = MochiTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = text,
+            style = MochiTheme.textStyles.footnote.copy(fontWeight = FontWeight.Medium),
+        )
+    }
 }

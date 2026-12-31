@@ -179,10 +179,20 @@ private fun PanelItem(
     // Both are kept as State and read inside the placement and layer lambdas below rather than
     // unwrapped here, so an animation frame re-places the item instead of recomposing it. LogPan
     // keeps its pan offset the same way and for the same reason.
-    val lift = animateFloatAsState(if (dragged) DRAG_LIFT else 1f, label = "panelLift")
+    val lift =
+        animateFloatAsState(
+            targetValue = if (dragged) DRAG_LIFT else 1f,
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            label = "panelLift",
+        )
     // Only the items the dragged one has crossed animate; the dragged one follows the finger
     // exactly, which is the whole difference between carrying something and nudging it.
-    val shift = animateFloatAsState(drag.displacement(index), label = "panelShift")
+    val shift =
+        animateFloatAsState(
+            targetValue = drag.displacement(index),
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            label = "panelShift",
+        )
 
     // Two detectors on one node would fight — a drag detector swallows the long press it starts
     // from — so the item runs exactly one of them, chosen by what it is currently for. Both are

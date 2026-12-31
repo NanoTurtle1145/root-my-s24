@@ -1,101 +1,76 @@
 package cn.nanoturtle.rootmys9280.manager.ui.screens.donate
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.aspectRatio
 import cn.nanoturtle.rootmys9280.manager.R
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.list.MochiListCard
+import ui.feice.mochi.navigation.MochiBackButton
+import ui.feice.mochi.navigation.MochiCompactTitleScaffold
+import ui.feice.mochi.shape.MochiRoundedRectangle
+import ui.feice.mochi.theme.MochiTheme
 
 /**
- * 捐赠页：展示微信 + 支付宝收款二维码。
- *
- * 从关于页的「支持我们」卡片进入，全屏展示收款码，支持滚动。
+ * 捐赠页（MochiUI 版）：展示微信 + 支付宝收款二维码。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DonateScreen(onNavigateBack: () -> Unit) {
-    // 静态引用：R8 资源收缩能正确保留（动态 getIdentifier 会被 release 混淆移除）
-    val qrId = cn.nanoturtle.rootmys9280.manager.R.drawable.donate_qr
+    val qrId = R.drawable.donate_qr
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(R.string.donate_screen_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.donate_back))
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.donate_body_long),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(20.dp))
-            if (qrId != 0) {
-                Image(
-                    painter = androidx.compose.ui.res.painterResource(qrId),
-                    contentDescription = stringResource(R.string.about_support_qr_hint),
-                    modifier =
-                        Modifier
-                            .fillMaxWidth(0.85f)
-                            .aspectRatio(600f / 1737f)
-                            .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Fit,
-                )
-                Spacer(Modifier.height(16.dp))
+    MochiCompactTitleScaffold(
+        title = stringResource(R.string.donate_screen_title),
+        navigationIcon = { MochiBackButton(onClick = onNavigateBack) },
+    ) {
+        MochiListCard(showDividers = false, modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Text(
-                    text = stringResource(R.string.about_support_qr_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = stringResource(R.string.donate_body_long),
+                    style = MochiTheme.textStyles.subhead,
+                    color = MochiTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(20.dp))
+                if (qrId != 0) {
+                    Image(
+                        painter = painterResource(qrId),
+                        contentDescription = stringResource(R.string.about_support_qr_hint),
+                        modifier =
+                            Modifier.fillMaxWidth(0.85f)
+                                .aspectRatio(600f / 1737f)
+                                .clip(MochiRoundedRectangle(18.dp)),
+                        contentScale = ContentScale.Fit,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.about_support_qr_hint),
+                        style = MochiTheme.textStyles.footnote,
+                        color = MochiTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.donate_thanks),
+                    style =
+                        MochiTheme.textStyles.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MochiTheme.colorScheme.primary,
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.donate_thanks),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }

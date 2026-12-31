@@ -118,6 +118,8 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     enum class Engine(val displayName: String) {
         GHOSTLOCK_43499("GhostLock 43499"),
         POSIX_CPUTIMERS_98260("posix-cputimers 98260"),
+        /** CVE-2026-99491：Wacom HID `touch_input` UAF，6.1.162（6.1.193 修复）；kallsyms 运行时解析。 */
+        WACOM_HID_99491("Wacom HID 99491"),
     }
 
     /** 目标系统版本（决定使用哪份 exploit 载荷）。按地区分组：国行 / 港版台版 / 韩版。 */
@@ -550,6 +552,13 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         W9025DZG3("cve-2026-43499-W9025ZCS4DZG3", "One UI 8.5", "W9025 国行 心系天下 W25", "DZG3", Region.CHINA, "ksud-selected", tested = true),
         W9026BZG3("cve-2026-43499-W9026ZCS8BZG3", "One UI 8.5", "W9026 国行 心系天下 W26", "BZG3", Region.CHINA, "ksud-android15-6.6", tested = false),
         W9026BZF1("cve-2026-43499-W9026ZCU7BZF1", "One UI 8.5", "W9026 国行 心系天下 W26", "BZF1", Region.CHINA, "ksud-android15-6.6", tested = false),
+
+        // —— CVE-2026-99491（Wacom HID `touch_input` UAF，6.1.162，6.1.193 修复）——
+        // 整合自 com.roottimer.app 3.7.2-EZL2-99491-ksu332（原包 debug 签名）。
+        // 载荷无硬编码内核地址、靠 /proc/kallsyms 运行时解析，自带 KSU 3.3.2 三星适配；
+        // 原包门禁写死 EZL2，这里按同款固件先接入，未实测（仅 exp/all 包分发）。
+        // 注意：触发 UAF 可能 panic；真机验证前不要作为默认引擎推荐。
+        S9280EZL2("cve-2026-99491", "One UI 9.0", "SM-S9280 Galaxy S24U EZL2", "EZL2", Region.CHINA, "ksud-332-99491", tested = false, engine = Engine.WACOM_HID_99491),
         ;
 
         /**
@@ -1098,26 +1107,27 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     )
     val engineState: StateFlow<Engine?> = _enginePref
 
-    /** 该固件条目可选的引擎：EZIF 这类 98260 画像可以二选一，其余只有 GhostLock。 */
-    fun engineOptionsFor(v: FirmwareVersion): List<Engine> =
-        if (v.engine == Engine.POSIX_CPUTIMERS_98260) {
-            listOf(Engine.POSIX_CPUTIMERS_98260)
-        } else {
-            listOf(Engine.GHOSTLOCK_43499)
-        }
+    /** 该固件条目可选的引擎：98260 与 99491 各自锁定自身引擎，其余只有 GhostLock。 */
+    fun engineOptionsFor(v: FirmwareVersion): List<Engine> = when (v.engine) {
+        Engine.POSIX_CPUTIMERS_98260 -> listOf(Engine.POSIX_CPUTIMERS_98260)
+        Engine.WACOM_HID_99491 -> listOf(Engine.WACOM_HID_99491)
+        else -> listOf(Engine.GHOSTLOCK_43499)
+    }
 
     /** 实际生效的引擎：偏好可用就用它，否则退回固件条目默认。 */
     fun engineEffective(v: FirmwareVersion, pref: Engine? = _enginePref.value): Engine {
         val options = engineOptionsFor(v)
-          // 98260 定标固件：GhostLock 已失效（UI 里已禁用）；这里再兜一层，
-          // 避免旧偏好（KEY_ENGINE=GHOSTLOCK_43499）残留把引擎拉回 GhostLock。
-          if (v.engine == Engine.POSIX_CPUTIMERS_98260) return Engine.POSIX_CPUTIMERS_98260
+          // 98260 / 99491 定标固件：锁定自身引擎，避免旧偏好把引擎拉回 GhostLock。
+          if (v.engine == Engine.POSIX_CPUTIMERS_98260 || v.engine == Engine.WACOM_HID_99491) return v.engine
         return pref?.takeIf { it in options } ?: if (v.engine in options) v.engine else options.first()
     }
 
-    /** 主页/日志展示用的载荷标签：SamTimer 引擎显示引擎名，不再显示 43499 载荷名。 */
-    fun payloadLabelFor(v: FirmwareVersion): String =
-        if (engineEffective(v) == Engine.POSIX_CPUTIMERS_98260) Engine.POSIX_CPUTIMERS_98260.displayName else v.assetName
+    /** 主页/日志展示用的载荷标签：98260 / 99491 显示引擎名，不再显示 43499 载荷名。 */
+    fun payloadLabelFor(v: FirmwareVersion): String = when (engineEffective(v)) {
+        Engine.POSIX_CPUTIMERS_98260 -> Engine.POSIX_CPUTIMERS_98260.displayName
+        Engine.WACOM_HID_99491 -> Engine.WACOM_HID_99491.displayName
+        else -> v.assetName
+    }
 
     fun setEngine(engine: Engine?) {
         _enginePref.value = engine
@@ -2159,6 +2169,74 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * CVE-2026-99491（Wacom HID `touch_input` UAF）引擎：走独立的
+     * [WacomHid99491UserService]（Shizuku UserService 常驻进程），
+     * 载荷自带 KSU 3.3.2 late-load 与 SELinux hide，不复用 98260 的 umh_action/uhexec。
+     */
+    private suspend fun runWacomHid99491() = withContext(Dispatchers.IO) {
+        appendLog("◆ 引擎: Wacom HID 99491（CVE-2026-99491 / Wacom HID touch_input UAF，kallsyms 运行时解析，Shizuku UserService 常驻进程模式）")
+        appendLog("◆ 注意：该引擎未实测，触发 UAF 可能导致内核 panic / 重启；载荷成功后保持 parked，重启是唯一清理方式")
+        if (!Shizuku.pingBinder()) {
+            throw IllegalStateException("Shizuku 未运行")
+        }
+        if (Shizuku.checkSelfPermission() != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            throw IllegalStateException("未授予 Shizuku 权限")
+        }
+        val callback = object : IRootCallback.Stub() {
+            override fun onLog(line: String) {
+                publishLog(line + "\n")
+            }
+            override fun onComplete(exitCode: Int, ksuLoaded: Boolean) {
+                appendLog("◆ UserService 结束：exit=$exitCode ksu=$ksuLoaded")
+            }
+        }
+        val args = Shizuku.UserServiceArgs(
+            android.content.ComponentName(app, WacomHid99491UserService::class.java)
+        ).daemon(false).processNameSuffix("rms24-99491").version(1).tag("rms24-99491")
+        val conn = object : android.content.ServiceConnection {
+            override fun onServiceConnected(name: android.content.ComponentName?, service: android.os.IBinder?) {
+                samtimerBinder = IRootService.Stub.asInterface(service)
+            }
+            override fun onServiceDisconnected(name: android.content.ComponentName?) {
+                samtimerBinder = null
+            }
+        }
+        samtimerArgs = args
+        samtimerConn = conn
+        Shizuku.bindUserService(args, conn)
+        val t0 = SystemClock.elapsedRealtime()
+        while (samtimerBinder == null && SystemClock.elapsedRealtime() - t0 < 15_000) delay(200)
+        val svc = samtimerBinder ?: run {
+            appendLog("✗ 连接 Shizuku UserService 失败")
+            throw IllegalStateException("99491 UserService 连接失败")
+        }
+        appendLog("✔ UserService 已连接（shell 就绪=${svc.isReady()}）")
+        if (svc.isRooted()) {
+            appendLog("✔ KSU 模块已是 live，跳过 exploit")
+            _state.value = _state.value.copy(rooted = true)
+            runCatching { refreshKsuStatus() }
+            return@withContext
+        }
+        appendLog("◆ 启动 exploit（CVE-2026-99491，最多 10 次尝试 / 10 分钟）……")
+        svc.runExploit(callback)
+        var live = false
+        val deadline = SystemClock.elapsedRealtime() + 11 * 60_000L
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (svc.isRooted()) { live = true; break }
+            delay(1000)
+        }
+        if (!live) live = svc.isRooted()
+        if (live) {
+            appendLog("✔ KernelSU 模块已加载（99491 驱动）；UserService 常驻保持，exploit 留在 parked")
+            _state.value = _state.value.copy(rooted = true)
+            runCatching { refreshKsuStatus() }
+        } else {
+            appendLog("✗ 10 分钟内 KSU 模块未出现，建议重启后重试")
+            throw IllegalStateException("Wacom HID 99491 等待超时")
+        }
+    }
+
+    /**
      * 软重启（加载模块）：调用 UserService 里的补丁版 `ksud soft-reboot`。
      *
      * 只在 KSU 已加载时可用；会重跑 module stage + 重启 zygote，正常不真重启。
@@ -2299,9 +2377,16 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         }
 
         // 1.6 引擎分流：SamTimer(98260) 走独立的 UMH pipe 链路，不经过 GhostLock 的载荷/helper
-        if (engineEffective(firmwareVersion) == Engine.POSIX_CPUTIMERS_98260) {
-            runSamTimer98260()
-            return@withContext
+        when (engineEffective(firmwareVersion)) {
+            Engine.POSIX_CPUTIMERS_98260 -> {
+                runSamTimer98260()
+                return@withContext
+            }
+            Engine.WACOM_HID_99491 -> {
+                runWacomHid99491()
+                return@withContext
+            }
+            else -> Unit
         }
 
         // 2. 推送载荷

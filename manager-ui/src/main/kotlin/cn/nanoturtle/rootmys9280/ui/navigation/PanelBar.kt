@@ -177,8 +177,18 @@ private fun PanelItem(
     val moveLater = stringResource(R.string.panels_move_later)
 
     val dragged = drag.from == index
-    val lift = animateFloatAsState(if (dragged) DRAG_LIFT else 1f, label = "panelLift")
-    val shift = animateFloatAsState(drag.displacement(index), label = "panelShift")
+    val lift =
+        animateFloatAsState(
+            targetValue = if (dragged) DRAG_LIFT else 1f,
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            label = "panelLift",
+        )
+    val shift =
+        animateFloatAsState(
+            targetValue = drag.displacement(index),
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            label = "panelShift",
+        )
 
     val slotGesture =
         if (editing) {

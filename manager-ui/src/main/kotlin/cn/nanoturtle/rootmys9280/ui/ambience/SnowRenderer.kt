@@ -36,6 +36,20 @@ class SnowRenderer : AmbienceRenderer {
         /** Slow enough to read as almost-still air; fast enough to read as a squall. */
         const val MIN_SPEED = 0.2f
         const val MAX_SPEED = 5f
+
+        val SIDES = floatArrayOf(1f, -1f)
+        val ARM_COS = FloatArray(3) { arm -> cos(arm * PI.toFloat() / 3f) }
+        val ARM_SIN = FloatArray(3) { arm -> sin(arm * PI.toFloat() / 3f) }
+        val BARB_COS =
+            FloatArray(6) { idx ->
+                val theta = (idx / 2) * PI.toFloat() / 3f + if (idx % 2 == 0) 0.55f else -0.55f
+                cos(theta)
+            }
+        val BARB_SIN =
+            FloatArray(6) { idx ->
+                val theta = (idx / 2) * PI.toFloat() / 3f + if (idx % 2 == 0) 0.55f else -0.55f
+                sin(theta)
+            }
     }
 
     private class Flake(
@@ -244,10 +258,12 @@ class SnowRenderer : AmbienceRenderer {
 
     /** Three crossed arms with barbs — the smallest shape that still reads as a snowflake. */
     private fun DrawScope.drawCrystal(centre: Offset, radius: Float, color: Color, width: Float) {
+        val barbLen = radius * 0.34f
+        val barbWidth = width * 0.75f
+        val tipRadius = width * 0.7f
         for (arm in 0 until 3) {
-            val theta = arm * PI.toFloat() / 3f
-            val dx = cos(theta) * radius
-            val dy = sin(theta) * radius
+            val dx = ARM_COS[arm] * radius
+            val dy = ARM_SIN[arm] * radius
             drawLine(
                 color = color,
                 start = Offset(centre.x - dx, centre.y - dy),
@@ -255,24 +271,28 @@ class SnowRenderer : AmbienceRenderer {
                 strokeWidth = width,
             )
             // A barb near each tip, angled back along the arm.
-            for (side in listOf(1f, -1f)) {
-                val tip = Offset(centre.x + dx * side, centre.y + dy * side)
-                val inner = Offset(centre.x + dx * side * 0.55f, centre.y + dy * side * 0.55f)
-                for (branch in listOf(0.55f, -0.55f)) {
-                    val bTheta = theta + branch
+            for (s in 0 until 2) {
+                val side = SIDES[s]
+                val tipX = centre.x + dx * side
+                val tipY = centre.y + dy * side
+                val innerX = centre.x + dx * side * 0.55f
+                val innerY = centre.y + dy * side * 0.55f
+                val inner = Offset(innerX, innerY)
+                for (b in 0 until 2) {
+                    val idx = arm * 2 + b
                     drawLine(
                         color = color,
                         start = inner,
                         end =
                             Offset(
-                                inner.x + cos(bTheta) * radius * 0.34f * side,
-                                inner.y + sin(bTheta) * radius * 0.34f * side,
+                                innerX + BARB_COS[idx] * barbLen * side,
+                                innerY + BARB_SIN[idx] * barbLen * side,
                             ),
-                        strokeWidth = width * 0.75f,
+                        strokeWidth = barbWidth,
                     )
                 }
                 // A dot at the tip keeps the silhouette from looking like a bare cross.
-                drawCircle(color = color, radius = width * 0.7f, center = tip)
+                drawCircle(color = color, radius = tipRadius, center = Offset(tipX, tipY))
             }
         }
     }

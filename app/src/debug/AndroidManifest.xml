@@ -52,5 +52,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- MochiUI (mochi-compose) demo: debug only -->
+        <activity
+            android:name="cn.nanoturtle.rootmys9280.manager.demo.mochi.MochiDemoActivity"
+            android:exported="true"
+            android:label="MochiUI Demo"
+            android:taskAffinity="cn.nanoturtle.rootmys9280.manager.demo.mochi">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

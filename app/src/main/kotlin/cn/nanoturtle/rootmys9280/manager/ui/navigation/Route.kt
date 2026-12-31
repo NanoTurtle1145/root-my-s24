@@ -63,6 +63,9 @@ sealed interface TopLevelRoute : Route {
 /** 问题反馈：选项化收集关键信息，便于定位。 */
 @Serializable data object Feedback : Route
 
+/** 使用到的开源项目与许可证列表。 */
+@Serializable data object OpenSourceLicenses : Route
+
 /**
  * Label and icon for a bar item. Titles come from resources; no hard-coded English.
  *

@@ -262,4 +262,11 @@ dependencies {
 
     // Tooling dependencies, debug builds only, for UI previews.
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // MochiUI (production UI)
+    implementation(libs.mochi.compose)
+    implementation(libs.mochi.icons)
+    implementation(libs.mochi.ios)
+    implementation(libs.mochi.material3)
+    implementation(libs.mochi.navigation3)
 }

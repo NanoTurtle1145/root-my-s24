@@ -27,15 +27,16 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
+import ui.feice.mochi.basic.MochiBarIconButton
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.icons.MochiLucideIcon
+import ui.feice.mochi.navigation.MochiBackButton
+import ui.feice.mochi.theme.MochiTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -84,8 +85,8 @@ import cn.nanoturtle.rootmys9280.manager.R
 @Composable
 fun WebScreen(url: String, onNavigateBack: () -> Unit) {
     val context = LocalContext.current
-    val dark = MaterialTheme.colorScheme.surface.luminanceIsDark()
-    val surface = MaterialTheme.colorScheme.surface
+    val dark = MochiTheme.colorScheme.isDark
+    val surface = MochiTheme.colorScheme.background
 
     var progress by remember { mutableIntStateOf(0) }
     var title by remember { mutableStateOf("") }
@@ -196,37 +197,31 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                             // never leave any doubt about whose page is being shown.
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (secure) {
-                                    Icon(
-                                        Icons.Rounded.Lock,
-                                        contentDescription = null,
-                                        modifier = Modifier.height(11.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    MochiLucideIcon(
+                                        name = "lock",
+                                        size = 11.dp,
+                                        tint = MochiTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 Text(
                                     text = host,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MochiTheme.textStyles.footnote,
+                                    color = MochiTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
                     },
                     navigationIcon = {
-                        IconButton(
+                        MochiBackButton(
                             onClick = {
                                 if (webView.canGoBack()) webView.goBack() else onNavigateBack()
                             }
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                            )
-                        }
+                        )
                     },
                     actions = {
-                        IconButton(
+                        MochiBarIconButton(
                             onClick = {
                                 val current = webView.url ?: url
                                 try {
@@ -235,13 +230,14 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     )
                                 } catch (_: ActivityNotFoundException) {
-                                    // Nothing registered for http on this device. The page is
-                                    // already open here, so there is nothing to tell the user.
+                                    // Nothing registered for http on this device.
                                 }
                             }
                         ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.OpenInNew,
+                            MochiLucideIcon(
+                                name = "external-link",
+                                size = 18.dp,
+                                tint = MochiTheme.colorScheme.onSurface,
                                 contentDescription = stringResource(R.string.web_open_external),
                             )
                         }

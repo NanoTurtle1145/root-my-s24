@@ -47,6 +47,41 @@ class SettingsRepository(context: Context) : StoreSettings, cn.nanoturtle.rootmy
         _seedColor.value = argb
     }
 
+    // MochiUI theme & material options
+    private val _mochiPaletteMode =
+        MutableStateFlow(prefs.getString("mochi_palette_mode", "monet") ?: "monet")
+    val mochiPaletteMode: StateFlow<String> = _mochiPaletteMode.asStateFlow()
+
+    fun setMochiPaletteMode(mode: String) {
+        prefs.edit().putString("mochi_palette_mode", mode).apply()
+        _mochiPaletteMode.value = mode
+    }
+
+    private val _mochiGlass = MutableStateFlow(prefs.getBoolean("mochi_glass", true))
+    val mochiGlass: StateFlow<Boolean> = _mochiGlass.asStateFlow()
+
+    fun setMochiGlass(enabled: Boolean) {
+        prefs.edit().putBoolean("mochi_glass", enabled).apply()
+        _mochiGlass.value = enabled
+    }
+
+    private val _mochiBlur = MutableStateFlow(prefs.getBoolean("mochi_blur", true))
+    val mochiBlur: StateFlow<Boolean> = _mochiBlur.asStateFlow()
+
+    fun setMochiBlur(enabled: Boolean) {
+        prefs.edit().putBoolean("mochi_blur", enabled).apply()
+        _mochiBlur.value = enabled
+    }
+
+    private val _mochiCollapseTabBar =
+        MutableStateFlow(prefs.getBoolean("mochi_collapse_tab_bar", true))
+    val mochiCollapseTabBar: StateFlow<Boolean> = _mochiCollapseTabBar.asStateFlow()
+
+    fun setMochiCollapseTabBar(enabled: Boolean) {
+        prefs.edit().putBoolean("mochi_collapse_tab_bar", enabled).apply()
+        _mochiCollapseTabBar.value = enabled
+    }
+
     // Updates & Network
 
     /**

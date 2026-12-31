@@ -93,6 +93,12 @@
             android:exported="false"
             tools:ignore="Instantiatable" />
 
+        <!-- 99491（Wacom HID touch_input UAF）的 Shizuku UserService：与 SamTimer 同款常驻进程模式 -->
+        <service
+            android:name=".rootmy.WacomHid99491UserService"
+            android:exported="false"
+            tools:ignore="Instantiatable" />
+
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

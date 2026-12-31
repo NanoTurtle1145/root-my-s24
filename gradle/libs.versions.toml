@@ -14,6 +14,7 @@ nav3 = "1.1.5"
 navigationevent = "1.1.2"
 # Governs every androidx.compose.* artifact below; none of them pin a version.
 compose-bom = "2026.06.01"
+mochi = "0.7.0"
 
 [plugins]
 agp-lib = { id = "com.android.library", version.ref = "agp" }
@@ -84,6 +85,13 @@ libxposed-annotation = { module = "io.github.libxposed:annotation", version = "1
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 picocli = { module = "info.picocli:picocli", version = "4.7.7" }
+
+# MochiUI (debug-only demo evaluation)
+mochi-compose = { group = "io.github.feice11", name = "mochi-compose", version.ref = "mochi" }
+mochi-icons = { group = "io.github.feice11", name = "mochi-icons", version.ref = "mochi" }
+mochi-ios = { group = "io.github.feice11", name = "mochi-ios", version.ref = "mochi" }
+mochi-material3 = { group = "io.github.feice11", name = "mochi-material3", version.ref = "mochi" }
+mochi-navigation3 = { group = "io.github.feice11", name = "mochi-navigation3", version.ref = "mochi" }
 
 [bundles]
 compose = [

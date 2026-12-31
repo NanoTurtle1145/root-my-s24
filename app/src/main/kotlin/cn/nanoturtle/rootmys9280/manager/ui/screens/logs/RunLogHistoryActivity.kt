@@ -1,36 +1,17 @@
 package cn.nanoturtle.rootmys9280.manager.ui.screens.logs
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,18 +26,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.nanoturtle.rootmys9280.manager.R
 import cn.nanoturtle.rootmys9280.manager.rootmy.RunLogStore
+import cn.nanoturtle.rootmys9280.manager.ui.navigation.applyHorizontalCloseTransitionLegacy
+import cn.nanoturtle.rootmys9280.manager.ui.navigation.applyHorizontalSlideTransitions
 import cn.nanoturtle.rootmys9280.manager.ui.theme.LocalizedContent
 import cn.nanoturtle.rootmys9280.manager.ui.theme.VectorTheme
+import ui.feice.mochi.basic.MochiBarIconButton
+import ui.feice.mochi.basic.MochiSheet
+import ui.feice.mochi.basic.MochiSheetContent
+import ui.feice.mochi.basic.MochiSheetHeader
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.basic.mochiSheetBackdrop
+import ui.feice.mochi.basic.rememberMochiSheetState
+import ui.feice.mochi.icons.MochiLucideIcon
+import ui.feice.mochi.list.MochiListCard
+import ui.feice.mochi.list.MochiListRow
+import ui.feice.mochi.list.MochiListSection
+import ui.feice.mochi.navigation.MochiBackButton
+import ui.feice.mochi.navigation.MochiCompactTitleScaffold
+import ui.feice.mochi.theme.MochiTheme
 
 /**
- * 本机历史运行日志页（从运行日志页工具栏的「历史日志」按钮进入）。
- *
- * 存档读写都在 [RunLogStore]：点条目看全文，可复制编号。
+ * 本机历史运行日志页（MochiUI 版）：使用 [MochiCompactTitleScaffold] + 可拖拽玻璃→实色 [MochiSheet]。
  */
 class RunLogHistoryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        applyHorizontalSlideTransitions()
         setContent {
             LocalizedContent {
                 VectorTheme {
@@ -65,101 +61,108 @@ class RunLogHistoryActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun finish() {
+        super.finish()
+        applyHorizontalCloseTransitionLegacy()
+    }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RunLogHistoryContent(onBack: () -> Unit) {
     val context = LocalContext.current
-    var entries by remember { mutableStateOf(RunLogStore.list(context)) }
+    val entries = remember { RunLogStore.list(context) }
     var viewing by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val sheetState = rememberMochiSheetState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.logs_history_title, entries.size)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        if (entries.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.logs_history_empty),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                items(entries) { entry ->
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                viewing = entry.code to (RunLogStore.read(context, entry.code) ?: "")
-                            },
+    Box(modifier = Modifier.fillMaxSize()) {
+        MochiCompactTitleScaffold(
+            title = stringResource(R.string.logs_history_title, entries.size),
+            navigationIcon = { MochiBackButton(onClick = onBack) },
+            modifier = Modifier.fillMaxSize().mochiSheetBackdrop(sheetState),
+        ) {
+            if (entries.isEmpty()) {
+                MochiListCard(showDividers = false) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 16.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = entry.code,
-                                    fontFamily = FontFamily.Monospace,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                Text(
-                                    text = entry.timeLabel() + "  " + entry.outcome,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.logs_history_view),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
+                        Text(
+                            text = stringResource(R.string.logs_history_empty),
+                            style = MochiTheme.textStyles.subhead,
+                            color = MochiTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                MochiListSection {
+                    entries.forEach { entry ->
+                        MochiListRow(
+                            title = entry.code,
+                            subtitle = "${entry.timeLabel()}  ${entry.outcome}",
+                            value = stringResource(R.string.logs_history_view),
+                            leading = {
+                                MochiLucideIcon("file-text", tint = MochiTheme.colorScheme.primary)
+                            },
+                            chevron = true,
+                            onClick = {
+                                viewing =
+                                    entry.code to (RunLogStore.read(context, entry.code) ?: "")
+                                sheetState.show()
+                            },
+                        )
                     }
                 }
             }
         }
-    }
 
-    viewing?.let { (code, text) ->
-        AlertDialog(
-            modifier = Modifier.widthIn(max = 320.dp),
-            onDismissRequest = { viewing = null },
-            title = { Text(stringResource(R.string.logs_history_detail, code)) },
-            text = {
-                Box(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                    Text(
-                        text = text,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
-                    )
+        MochiSheet(state = sheetState) {
+            val current = viewing
+            MochiSheetHeader(
+                title =
+                    if (current != null) stringResource(R.string.logs_history_detail, current.first)
+                    else stringResource(R.string.logs_history_title, entries.size),
+                actions = {
+                    if (current != null) {
+                        MochiBarIconButton(
+                            onClick = {
+                                val cm =
+                                    context.getSystemService(Context.CLIPBOARD_SERVICE)
+                                        as ClipboardManager
+                                cm.setPrimaryClip(ClipData.newPlainText("run-log-code", current.first))
+                                Toast.makeText(
+                                        context,
+                                        context.getString(R.string.logs_code_copied, current.first),
+                                        Toast.LENGTH_SHORT,
+                                    )
+                                    .show()
+                            },
+                        ) {
+                            MochiLucideIcon("copy", tint = MochiTheme.colorScheme.onSurface)
+                        }
+                    }
+                    MochiBarIconButton(onClick = { sheetState.hide() }) {
+                        MochiLucideIcon("x", tint = MochiTheme.colorScheme.onSurface)
+                    }
+                },
+            )
+            MochiSheetContent {
+                if (current != null) {
+                    MochiListCard(showDividers = false) {
+                        Text(
+                            text = current.second,
+                            style =
+                                MochiTheme.textStyles.footnote.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.5.sp,
+                                    lineHeight = 16.sp,
+                                ),
+                            color = MochiTheme.colorScheme.onSurface,
+                            modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        )
+                    }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { viewing = null }) {
-                    Text(stringResource(R.string.logs_history_close))
-                }
-            },
-        )
+            }
+        }
     }
 }

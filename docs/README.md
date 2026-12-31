@@ -21,6 +21,7 @@
 
 | 版本 | 时间 | 要点 |
 |---|---|---|
+| [v3.8.0](release-v3.8.0.md) | 2026-12-31 | **正式版**：MochiUI 0.7.0 全面迁移、98260 `fake` 通道与新 targets、实验性 CVE-2026-99491 |
 | [v3.8.0-beta.1](release-v3.8.0-beta.1.md) | 2026-12-05 | 撤回 alpha.4 错误拦截 |
 | [v3.8.0-alpha.3](release-v3.8.0-alpha.3.md) | 2026-12-05 | EZK1 重新定标 |
 | [v3.8.0-alpha.2](release-v3.8.0-alpha.2.md) | 2026-12-05 | F9560 DZJ1 支持 |

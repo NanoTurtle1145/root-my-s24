@@ -10,6 +10,10 @@
 # ParasiticManagerHooker redirects the resolved activity to this class by name.
 -keep class cn.nanoturtle.rootmys9280.manager.ui.MainActivity { <init>(); }
 
+# Shizuku UserServices are instantiated reflectively via (Context) constructor.
+-keep class cn.nanoturtle.rootmys9280.manager.rootmy.SamTimerUserService { *; }
+-keep class cn.nanoturtle.rootmys9280.manager.rootmy.WacomHid99491UserService { *; }
+
 # AIDL stubs and the parcelables crossing the daemon boundary.
 -keep class cn.nanoturtle.rootmys9280.ipc.** { *; }
 -keep class rikka.parcelablelist.** { *; }

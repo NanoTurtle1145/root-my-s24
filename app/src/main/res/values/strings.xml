@@ -38,6 +38,17 @@
     <!-- The rail's "you are here" marker -->
     <!-- Home appearance sheet. Settings live beside what they change, not in one heap. -->
     <string name="appearance_title">Appearance</string>
+    <string name="appearance_palette_monet">Monet</string>
+    <string name="appearance_palette_ios">iOS 26</string>
+    <string name="appearance_materials">Materials &amp; Surface</string>
+    <string name="appearance_mochi_glass">Liquid Glass</string>
+    <string name="appearance_mochi_glass_summary">Translucent AGSL glass on tab bar, sheets, and dialogs.</string>
+    <string name="appearance_mochi_blur">Scroll-edge blur</string>
+    <string name="appearance_mochi_blur_summary">Softly blurs scrolled content beneath top bars.</string>
+    <string name="appearance_collapse_tab_bar">Collapse tab bar on scroll</string>
+    <string name="appearance_collapse_tab_bar_summary">Shrinks the floating tab bar while scrolling down.</string>
+    <string name="appearance_panel_move_up">Move up</string>
+    <string name="appearance_panel_move_down">Move down</string>
     <!-- Modules -->    
     <!-- Built-in web viewer -->
     <string name="web_open_external">Open in browser</string>
@@ -477,4 +488,25 @@ Auto-save log</string>
     <string name="firmware_kernel_unsupported">Kernel build %1$s (EZK1) is a rebuilt kernel: the current 98260 payload does not match and reboots. A dedicated payload is being calibrated — not available yet.</string>
     <string name="rootflow_engine_ghostlock_stale">This kernel only supports posix-cputimers 98260: GhostLock 43499 is unusable here (0–5% in cloud logs), so the option is disabled.</string>
     <string name="firmware_post_dzj3_unsupported">This build (China, newer than DZJ3) has both cputimer and ghostlock patched — no engine can root it. The rev bit is still 4, so you can roll back to DZJ3 with Odin (same CSC) and use this tool (back up your data first).</string>
+    <string name="logs_line_count">%1$d lines</string>
+    <string name="logs_code_badge">Code %1$s</string>
+    <string name="about_oss_libraries_title">Open-source libraries</string>
+    <string name="about_oss_libraries_summary">MochiUI (Apache-2.0), KernelSU, Shizuku, Jetpack Compose &amp; more</string>
+    <string name="about_oss_group_ui">UI &amp; Icons</string>
+    <string name="about_oss_group_system">Root &amp; System</string>
+    <string name="about_oss_group_core">Core &amp; Networking</string>
+    <string name="about_oss_open_homepage">Project page</string>
+    <string name="about_oss_footer">Tap any project to view its full license text or open its homepage.</string>
+    <string name="about_oss_desc_mochi">Liquid Glass Compose UI components &amp; Navigation 3 transitions</string>
+    <string name="about_oss_desc_lucide">Clean vector icon set bundled via mochi-icons</string>
+    <string name="about_oss_desc_lsposed">StatusHeader banner, appearance framework &amp; design origin</string>
+    <string name="about_oss_desc_ksu">Kernel-based root solution integrated for late-load</string>
+    <string name="about_oss_desc_shizuku">ADB/shell privilege API and UserService binding</string>
+    <string name="about_oss_desc_hiddenapi">Hidden API restriction bypass for pairing TLS</string>
+    <string name="about_oss_desc_androidx">Core, Lifecycle, WebKit, Material 3 &amp; Navigation 3</string>
+    <string name="about_oss_desc_kotlin">Coroutines &amp; Serialization runtime libraries</string>
+    <string name="about_oss_desc_okhttp">HTTP client and DNS-over-HTTPS resolver</string>
+    <string name="about_oss_desc_coil">Compose image loading library</string>
+    <string name="about_oss_desc_gson">JSON parsing and serialization</string>
+    <string name="about_oss_desc_bc">X.509 certificates and TLS cryptography for wireless pairing</string>
 </resources>

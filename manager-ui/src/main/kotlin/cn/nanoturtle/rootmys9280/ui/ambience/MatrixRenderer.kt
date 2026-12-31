@@ -321,16 +321,45 @@ class MatrixRenderer : AmbienceRenderer {
     /** Where a column lands on screen. Lanes are fixed; only the glyphs on them change size. */
     private fun screenX(column: Column, size: Size): Float = column.lane * size.width
 
+    /** Per-char single-character String cache to avoid allocating a String per glyph per frame. */
+    private val glyphStringCache = HashMap<Char, String>(128)
+
+    /** Cached alpha-bucketed TextStyles for the current (tint, glyphSizeSp) pair. */
+    private var cachedTint: Color = Color.Unspecified
+    private var cachedGlyphSp: Float = -1f
+    private var styleBuckets: Array<TextStyle>? = null
+
+    private fun glyphText(c: Char): String = glyphStringCache.getOrPut(c) { c.toString() }
+
+    private fun styleBucketsFor(tint: Color, glyphSp: Float): Array<TextStyle> {
+        val existing = styleBuckets
+        if (existing != null && cachedTint == tint && cachedGlyphSp == glyphSp) return existing
+        cachedTint = tint
+        cachedGlyphSp = glyphSp
+        val created =
+            Array(ALPHA_BUCKETS) { bucket ->
+                val a = ((bucket + 1) / ALPHA_BUCKETS.toFloat()) * MAX_RAIN_ALPHA
+                TextStyle(
+                    fontFamily = FontFamily.Monospace,
+                    color = tint.copy(alpha = a),
+                    fontSize = androidx.compose.ui.unit.TextUnit(glyphSp, androidx.compose.ui.unit.TextUnitType.Sp),
+                )
+            }
+        styleBuckets = created
+        return created
+    }
+
     override fun DrawScope.render(tint: Color) {
         val measurer = textMeasurer ?: return
         if (sized.width < 1f) return
 
         // The simulation works in pixels; text is specified in sp, so the conversion goes
         // through the draw scope's own density rather than a guess.
-        val style = TextStyle(fontFamily = FontFamily.Monospace)
         val cell = cell()
         val glyphSize = cell * GLYPH_HEIGHT
         if (glyphSize < 2f) return
+        val glyphSp = glyphSize.toSp().value
+        val buckets = styleBucketsFor(tint, glyphSp)
 
         columns.forEach { column ->
             val x = screenX(column, size)
@@ -347,11 +376,14 @@ class MatrixRenderer : AmbienceRenderer {
                 val alpha = (if (i == 0) 0.50f else 0.26f * fade * fade) * weightAlpha
                 if (alpha < 0.005f) continue
 
+                val bucket =
+                    ((alpha / MAX_RAIN_ALPHA) * ALPHA_BUCKETS)
+                        .toInt()
+                        .coerceIn(0, ALPHA_BUCKETS - 1)
                 drawText(
                     textMeasurer = measurer,
-                    text = column.glyphs.getOrElse(i) { ' ' }.toString(),
-                    style =
-                        style.copy(color = tint.copy(alpha = alpha), fontSize = glyphSize.toSp()),
+                    text = glyphText(column.glyphs.getOrElse(i) { ' ' }),
+                    style = buckets[bucket],
                     topLeft = Offset(x, y),
                 )
             }
@@ -364,9 +396,10 @@ class MatrixRenderer : AmbienceRenderer {
             val pulse = 0.82f + 0.18f * kotlin.math.sin(clock / 260f)
             drawText(
                 textMeasurer = measurer,
-                text = glyph.toString(),
+                text = glyphText(glyph),
                 style =
-                    style.copy(
+                    TextStyle(
+                        fontFamily = FontFamily.Monospace,
                         color = tint.copy(alpha = 0.85f),
                         fontSize = (glyphSize * 2.1f * pulse).toSp(),
                     ),
@@ -421,5 +454,8 @@ class MatrixRenderer : AmbienceRenderer {
 
         const val MIN_SPEED = 0.15f
         const val MAX_SPEED = 6f
+
+        const val ALPHA_BUCKETS = 16
+        const val MAX_RAIN_ALPHA = 0.50f
     }
 }
