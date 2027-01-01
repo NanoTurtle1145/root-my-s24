@@ -96,8 +96,15 @@ class SamTimerUserService(private val context: Context) : IRootService.Stub() {
     }
 
     /**
-     * 软重启（加载模块）：调用补丁版 `ksud soft-reboot`——重跑 module stage 并重启 zygote，
-     * 不走内核官方 stop/start（KDP 上那条会真重启）。
+     * 软重启（加载模块）：重跑 module stage 并重启 zygote，不真重启。
+     *
+     *  - 3.3.x：`/data/adb/ksud soft-reboot`（ksud-331-kdp 的补丁版：post-fs-data +
+     *    services + `setprop ctl.restart zygote`，不走官方 stop/start）。
+     *  - 3.2.5：官方 ksud 的 `soft-reboot` 是 stop/start（KDP 上可能变真重启），
+     *    所以直接跑 `ksud post-fs-data` + `ksud services` + `setprop ctl.restart zygote`
+     *    + `ksud boot-completed`，效果等价于补丁版，用来让 ZygiskNext/LSPosed 注入。
+     *    （late-load 用 --ephemeral 时没跑过 module stage，ZygiskNext 会报 Last
+     *    injection failed，必须靠这一步补齐。）
      */
     override fun softReboot() {
         Thread({
@@ -105,11 +112,38 @@ class SamTimerUserService(private val context: Context) : IRootService.Stub() {
             fun say(msg: String) {
                 cb?.let { runCatching { it.onLog(msg) } }
             }
-            say("◆ 软重启（ksud soft-reboot）：重跑 module stage + 重启 zygote ……")
+            say("◆ 软重启（加载模块）：重跑 module stage + 重启 zygote ……")
             val ok = runCatching {
-                val p = ProcessBuilder("/system/bin/sh", "-c", "su -c '/data/adb/ksud soft-reboot'")
-                    .redirectErrorStream(true)
-                    .start()
+                val script = File("/data/local/tmp/rms24-softreboot.sh")
+                script.writeText(
+                    """
+                    VER=${'$'}(/data/adb/ksud --version 2>&1)
+                    echo "ksud: ${'$'}VER"
+                    case "${'$'}VER" in
+                      *3.3.*)
+                        /data/adb/ksud soft-reboot
+                        RC=${'$'}?
+                        ;;
+                      *)
+                        /data/adb/ksud post-fs-data
+                        P1=${'$'}?
+                        /data/adb/ksud services
+                        P2=${'$'}?
+                        echo "post-fs-data rc=${'$'}P1 services rc=${'$'}P2"
+                        setprop ctl.restart zygote
+                        echo "ctl.restart zygote rc=${'$'}?"
+                        /data/adb/ksud boot-completed
+                        RC=${'$'}P1
+                        ;;
+                    esac
+                    echo "soft-reboot rc=${'$'}RC"
+                    exit ${'$'}RC
+                    """.trimIndent() + "\n",
+                )
+                script.setExecutable(true, false)
+                val p = ProcessBuilder(
+                    "/system/bin/sh", "-c", "su -c 'sh ${script.absolutePath}'",
+                ).redirectErrorStream(true).start()
                 p.inputStream.bufferedReader().forEachLine { line -> say("  $line") }
                 p.waitFor() == 0
             }.getOrDefault(false)

@@ -106,7 +106,10 @@ Release `v3.3.1-dzj3-kdp-0.1`：
 
 **运行日志页 → 跑完后从底部浮出「软重启（加载模块）」按钮**
 
-- 只有 `state.rooted` 且当前驱动是 3.3.x 时才出现（3.2.5 的 ksud 没有这个补丁）
+- 只有 `state.rooted` 且引擎是 98260 时出现；3.3.x 走补丁版 `ksud soft-reboot`，
+  3.2.5 的 ksud 没有该补丁 → App 改跑 `ksud post-fs-data` + `ksud services` +
+  `setprop ctl.restart zygote` + `ksud boot-completed`（效果相同，不走官方 stop/start；
+  用于 late-load（`--ephemeral`）之后补齐 module stage，让 ZygiskNext/LSPosed 注入）
 - 点击 → 二次确认（说明会杀 parked、有硬重启风险）→ 通过 UserService 执行
   `su -c '/data/adb/ksud soft-reboot'`
 - 执行输出实时追加到日志页，方便判断成功/失败

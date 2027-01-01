@@ -263,6 +263,53 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         // 注意：同为 31999054 的港版 CZA1 与本镜像**不同址**，此前套 CZA1 只会 180/180 卡在 P0 泄漏。
         // 首发走 gamma 一对一验证；PI 窗口取 125ms（EZIF 实测 300ms 会 panic）。
         S9260CZC1("cve-2026-43499-S9260ZHS5CZC1", "One UI 8.0", "SM-S9260 港版 Galaxy S24+", "CZC1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
+        // SM-S9260 港版 S24+ CZC1（kernel 6.1.128-31999054）的 98260 定标：
+        // 由当前版 timer_samtimer.c（含 RMS_PHYS_SCAN / safe_unlink_held）移植 17 个 CZC1
+        // 定标常量编出 targets/S9260ZHS5CZC1/libtimer；6.1.128 在 6.1.191 修复前受影响。
+        // 未实测（首次在 6.1.128/e2q 上跑 98260），且随附 ksud 的 vermagic 未必匹配 31999054。
+        S9260CZC1_98260(
+            "cve-2026-43499",
+            "One UI 8.0",
+            "SM-S9260 港版 Galaxy S24+ CZC1",
+            "CZC1",
+            Region.HONGKONG_TAIWAN,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "31999054",
+        ),
+        // SM-S9280 国行 S24 Ultra One UI 9.0（S9280ZCU6EZK5，内核 6.1.162-3610365，
+        // 2026-11-30 构建）——issue #80 / PR #86。定标与 EZK1 同套（三处调用点 +0x1c），
+        // 载荷用 mrlihx EZK5 std 版 umhpipe（不写 kdp_enable，该内核写即 panic）。
+        // 2026-12-28 真机验证成功：umhpipe + 3.2.5，su -c id = uid=0 context=u:r:ksu:s0。
+        S9280EZK5(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S9280 国行 S24 Ultra",
+            "EZK5",
+            Region.CHINA,
+            "ksud-32525",
+            tested = true,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "3610365",
+            samtimerMode = "umhpipe",
+        ),
+        // SM-S9280 国行 S24 Ultra One UI 9.0 EZL2（S9280ZCS6EZL2，3610365 的 12-21
+        // 重建）——PR #86。与 S9280EZK5 同一套常量、同一份载荷（target libtimer 字节相同），
+        // 单独成条目供 UI 精确显示/选择；同构建号按构建码优先推荐。
+        // 2026-12-29 真机验证成功：umhpipe + 3.2.5。
+        S9280EZL2(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S9280 国行 S24 Ultra",
+            "EZL2",
+            Region.CHINA,
+            "ksud-32525",
+            tested = true,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "3610365",
+            samtimerMode = "umhpipe",
+        ),
         // —— S25 系列（Android 15，kernel 6.6）——
         S9310CZG1("cve-2026-43499-S9310ZCSCCZG1", "One UI 8.5", "SM-S9310 国行 S25", "CZG1", Region.CHINA, "ksud-android15-6.6", tested = false),
         S9360CZG1("cve-2026-43499-S9360ZCSCCZG1", "One UI 8.5", "SM-S9360 国行 S25+", "CZG1", Region.CHINA, "ksud-android15-6.6", tested = false),
@@ -558,7 +605,9 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         // 载荷无硬编码内核地址、靠 /proc/kallsyms 运行时解析，自带 KSU 3.3.2 三星适配；
         // 原包门禁写死 EZL2，这里按同款固件先接入，未实测（仅 exp/all 包分发）。
         // 注意：触发 UAF 可能 panic；真机验证前不要作为默认引擎推荐。
-        S9280EZL2("cve-2026-99491", "One UI 9.0", "SM-S9280 Galaxy S24U EZL2", "EZL2", Region.CHINA, "ksud-332-99491", tested = false, engine = Engine.WACOM_HID_99491),
+        // 99491 引擎的 EZL2 实验条目（与上面的 98260 S9280EZL2 共存，未实测、仅 exp/all 包）。
+        // 98260 已实测且优先推荐；99491 作为 Wacom HID UAF 备选引擎，需启用「未经测试的载荷」才显示。
+        S9280EZL2_99491("cve-2026-99491", "One UI 9.0", "SM-S9280 Galaxy S24U EZL2", "EZL2", Region.CHINA, "ksud-332-99491", tested = false, engine = Engine.WACOM_HID_99491),
         ;
 
         /**
@@ -641,6 +690,14 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
                 else -> dev in minOf(codes.first(), codes.last())..maxOf(codes.first(), codes.last())
             }
         }
+
+        /**
+         * 设备构建码（构建串末 4 位，如 `EZL2`）是否在本条目声明的构建码里
+         * （从 range/assetName 抽出）。同一 [kernelBuildNumber] 可以是多个独立条目
+         * （EZK5 与 EZL2 同为 3610365），自动检测用它做精确优先，免得重编内核都显示成旧条目。
+         */
+        fun matchesBuildCode(deviceBuildTag: String): Boolean =
+            deviceBuildTag.takeLast(4).uppercase() in coveredBuildCodes
 
         /** 供不匹配提示展示：这个条目实际覆盖的构建描述。 */
         val coveredLabel: String
@@ -1069,6 +1126,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         return candidates.sortedWith(
             compareByDescending<FirmwareVersion> { it.engine == Engine.POSIX_CPUTIMERS_98260 }
                 .thenByDescending { it.tested }
+                .thenByDescending { it.matchesBuildCode(effectiveBuildTag) }
                 .thenByDescending { it.name == firmwareVersion.name }
         ).first()
     }
@@ -2154,6 +2212,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             appendLog("✔ KernelSU 模块已加载（98260 驱动）；UserService 常驻保持，exploit 留在 parked")
             guardPrefs.edit().putBoolean("last_ok", true).apply()
             appendLog("◆ 先别清后台/别关 App：parked 进程还在 UserService 里拿着页")
+            appendLog("◆ Zygisk / LSPosed 等模块：到日志页底部点「软重启（加载模块）」重跑 module stage + 重启 zygote（3.2.5 也支持，不真重启）")
             appendLog("◆ 若随后出现软重启（黑屏/锁屏闪一下后回到桌面）：属正常，内核 uptime 不重置、KSU 模块仍在，root 有效")
             _state.value = _state.value.copy(rooted = true)
             runCatching { refreshKsuStatus() }

@@ -87,8 +87,15 @@ fun LogsScreen(
     var showSoftReboot by remember { mutableStateOf(false) }
 
     val shown = if (brief) state.logLines.filter { it.summary } else state.logLines
+    // 98260 late-load 之后要重跑 module stage 再重启 zygote，Zygisk/LSPosed 才注入。
+    // 3.3.x 走补丁版 `ksud soft-reboot`；3.2.5 的 ksud 没有该补丁，由
+    // SamTimerUserService.softReboot 改跑 `ksud post-fs-data` + `ksud services`
+    // + `setprop ctl.restart zygote`（官方 soft-reboot 的 stop/start 在 KDP 上可能变真重启）。
+    val ksuVer = vm.ksuVersionEffective(vm.firmwareVersion)
     val canSoftReboot =
-        state.rooted && vm.ksuVersionEffective(vm.firmwareVersion).startsWith("3.3")
+        state.rooted &&
+            vm.firmwareVersion.engine == RootViewModel.Engine.POSIX_CPUTIMERS_98260 &&
+            (ksuVer.startsWith("3.3") || ksuVer == "3.2.5")
 
     MochiTabReselectHandler {
         if (shown.isNotEmpty()) listState.animateScrollToItem(0)
